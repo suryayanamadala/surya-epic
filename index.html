@@ -93,23 +93,20 @@
     mask-image:linear-gradient(to right, transparent 0%, black 38%);
   }
 
-  .hero-meta{
-    position:relative;z-index:2;
-    display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;
-  }
-  .hero-meta .col{max-width:360px;}
-  .hero-meta .label{
-    font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;
-  }
-  .hero-meta .line{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;line-height:1.5;}
-
   .sr-only{
     position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
     clip:rect(0,0,0,0);white-space:nowrap;border:0;
   }
   #nameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;}
 
-  .hero-bottom{position:relative;z-index:1;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+  .hero-statement{
+    position:relative;z-index:2;margin-top:auto;max-width:560px;
+    font-size:clamp(16px,2.1vw,22px);font-weight:800;letter-spacing:-0.01em;
+    line-height:1.3;text-transform:uppercase;color:#fff;
+  }
+  .hero-statement .hi{color:var(--accent);}
+
+  .hero-bottom{position:relative;z-index:1;margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
   .scroll-hint{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
   .page-index{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);}
   .hero-links{display:flex;gap:12px;flex-wrap:wrap;}
@@ -345,7 +342,7 @@
     .nav-flip::after{display:none;}
     .nav-toggle{display:block;}
     .nav-right .nav-cta{display:none;}
-    .hero-meta{display:none;}
+    .hero-statement{max-width:92%;}
     .hero-photo-bg{
       width:100%;top:auto;bottom:0;height:44%;
       -webkit-mask-image:linear-gradient(to top, black 55%, transparent 100%);
@@ -362,9 +359,29 @@
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important;}
   }
+
+  /* CUSTOM CURSOR — badminton shuttlecock */
+  html.has-custom-cursor, html.has-custom-cursor *{cursor:none !important;}
+  .cursor-shuttle{
+    position:fixed;top:0;left:0;width:30px;height:30px;
+    pointer-events:none;z-index:9998;
+    opacity:0;transition:opacity .2s ease;
+    will-change:transform;
+  }
+  .cursor-shuttle.active{opacity:1;}
+  .cursor-shuttle svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px rgba(201,255,77,.55));}
 </style>
 </head>
 <body>
+
+<div class="cursor-shuttle" id="cursorShuttle" aria-hidden="true">
+  <svg viewBox="0 0 32 32" fill="none">
+    <path d="M16 3 C11 9 8.5 17 10.5 23.5 L16 21 Z" fill="#c9ff4d"/>
+    <path d="M16 3 C21 9 23.5 17 21.5 23.5 L16 21 Z" fill="#9fe62f"/>
+    <path d="M16 3 C13.5 10 13.5 17 16 21.5 Z" fill="#e6ffae"/>
+    <ellipse cx="16" cy="25.5" rx="4.4" ry="3.6" fill="#fdfdf8"/>
+  </svg>
+</div>
 
 <div class="nav-spacer"></div>
 <nav>
@@ -398,15 +415,9 @@
   <canvas id="nameCanvas" aria-hidden="true"></canvas>
   <h1 class="headline sr-only">Surya Epic</h1>
 
-  <div class="hero-meta">
-    <div class="col">
-      <div class="label">Explorer &middot; Athlete &middot; Gear Hub</div>
-      <div class="line">Chasing new horizons one unfamiliar city at a time.</div>
-    </div>
-    <div class="col">
-      <div class="label">Basecamp</div>
-      <div class="line">My gear, my setup, my journey — all in one place.</div>
-    </div>
+  <div class="hero-statement">
+    A human who lives <span class="hi">free</span><br>
+    and does whatever he wants.
   </div>
 
   <div class="hero-bottom">
@@ -877,9 +888,6 @@
       o.width = W; o.height = H;
       const c = o.getContext('2d');
       c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
-      const heroRect = hero.getBoundingClientRect();
-      const metaRect = document.querySelector('.hero-meta').getBoundingClientRect();
-      const metaBottom = metaRect.bottom - heroRect.top;
       const lines = ['SURYA', 'EPIC'];
       let fs = mob ? W * 0.42 : H * 0.4;
       c.font = `900 ${fs}px "Big Shoulders Display"`;
@@ -887,7 +895,7 @@
       const fit = (mob ? W - 40 : W * 0.48) / maxw;
       fs *= fit;
       c.font = `900 ${fs}px "Big Shoulders Display"`;
-      const lh = fs * .82, top = mob ? H * 0.4 : Math.max(H * 0.14, metaBottom + 48);
+      const lh = fs * .82, top = mob ? H * 0.22 : H * 0.1;
       lines.forEach((l, i) => c.fillText(l, (mob ? 20 : 48), top + lh * (i + 1) - fs * 0.08));
 
       const d = c.getImageData(0, 0, W, H).data;
@@ -1059,6 +1067,33 @@
     });
   }, { threshold: 0.2 });
   mapObserver.observe(document.getElementById('map'));
+
+  // CUSTOM CURSOR — shuttlecock follower (fine pointers only)
+  (function(){
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('has-custom-cursor');
+    const el = document.getElementById('cursorShuttle');
+    let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      el.classList.add('active');
+    });
+    document.addEventListener('mouseleave', () => el.classList.remove('active'));
+    document.addEventListener('mouseenter', () => el.classList.add('active'));
+
+    function loop(){
+      const px = cx, py = cy;
+      cx += (mx - cx) * 0.25;
+      cy += (my - cy) * 0.25;
+      const vx = cx - px, vy = cy - py;
+      const angle = (Math.hypot(vx, vy) > 0.15) ? Math.atan2(vy, vx) * 180 / Math.PI + 90 : 0;
+      el.style.transform = `translate(${cx - 15}px, ${cy - 15}px) rotate(${angle}deg)`;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
 </script>
 
 </body>
