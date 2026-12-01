@@ -62,8 +62,10 @@
   .brand span{color:var(--accent);}
   .nav-right{display:flex;align-items:center;gap:30px;}
   .nav-links{display:flex;gap:28px;font-size:12.5px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);}
-  .nav-links a{transition:color .15s ease;}
-  .nav-links a:hover{color:var(--accent);}
+  .nav-links a{position:relative;overflow:hidden;height:15px;display:inline-block;}
+  .nav-flip{display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+  .nav-flip::after{content:attr(data-text);position:absolute;top:100%;left:0;color:var(--accent);}
+  .nav-links a:hover .nav-flip{transform:translateY(-100%);}
   .nav-cta{
     font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
     border:1px solid var(--text);padding:9px 18px;border-radius:2px;
@@ -76,12 +78,20 @@
   header.hero{
     position:relative;overflow:hidden;
     min-height:100vh;
-    padding:150px 6vw 70px;
-    display:flex;flex-direction:column;justify-content:space-between;
+    padding:150px 6vw 56px;
+    display:flex;flex-direction:column;gap:26px;
   }
   .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;}
   .glow.g1{width:520px;height:520px;background:var(--accent);opacity:0.14;top:-200px;right:-160px;}
   .glow.g2{width:420px;height:420px;background:#3f6bd6;opacity:0.12;bottom:-180px;left:-140px;}
+
+  .hero-photo-bg{position:absolute;top:0;right:0;bottom:0;width:60%;z-index:0;}
+  .hero-photo-bg img{
+    width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;
+    filter:grayscale(1) contrast(1.08) brightness(0.88);
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, black 38%);
+    mask-image:linear-gradient(to right, transparent 0%, black 38%);
+  }
 
   .hero-meta{
     position:relative;z-index:1;
@@ -93,12 +103,12 @@
   }
   .hero-meta .line{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;line-height:1.5;}
 
-  .hero-main{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap;margin:40px 0;}
   h1.headline{
+    position:relative;z-index:1;
     font-size:clamp(50px,11vw,190px);
     font-weight:900;letter-spacing:-0.03em;line-height:0.88;
     text-transform:uppercase;color:#fff;
-    flex:1 1 380px;margin:0;
+    margin:0;max-width:720px;
   }
   h1.headline .epic{color:var(--accent);}
   @supports ((background-clip:text) or (-webkit-background-clip:text)){
@@ -113,20 +123,8 @@
       -webkit-background-clip:text;background-clip:text;color:transparent;
     }
   }
-  .hero-photo{
-    flex:0 0 auto;width:min(320px,32vw);aspect-ratio:3/4;position:relative;
-    border-radius:3px;overflow:hidden;
-  }
-  .hero-photo img{
-    width:100%;height:100%;object-fit:cover;display:block;
-    filter:grayscale(1) contrast(1.1) brightness(0.92);
-  }
-  .hero-photo::after{
-    content:'';position:absolute;inset:0;
-    background:linear-gradient(180deg, transparent 55%, var(--bg) 100%);
-  }
 
-  .hero-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+  .hero-bottom{position:relative;z-index:1;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
   .scroll-hint{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
   .page-index{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);}
   .hero-links{display:flex;gap:12px;flex-wrap:wrap;}
@@ -358,9 +356,20 @@
       display:none;
     }
     .nav-links.open{display:flex;}
+    .nav-links a{height:auto;overflow:visible;}
+    .nav-flip::after{display:none;}
     .nav-toggle{display:block;}
     .nav-right .nav-cta{display:none;}
     .hero-meta{display:none;}
+    .hero-photo-bg{
+      width:100%;top:auto;bottom:0;height:44%;
+      -webkit-mask-image:linear-gradient(to top, black 55%, transparent 100%);
+      mask-image:linear-gradient(to top, black 55%, transparent 100%);
+    }
+    .hero-photo-bg img{
+      object-position:center 20%;
+      -webkit-mask-image:none;mask-image:none;
+    }
     .footer-inner{flex-direction:column;gap:36px;}
     .section-meta .desc{display:none;}
   }
@@ -384,12 +393,12 @@
     SURYA <span>EPIC</span>
   </div>
   <div class="nav-links" id="navLinks">
-    <a href="#journey">My Journey</a>
-    <a href="#map">Map</a>
-    <a href="#log">Trip Log</a>
-    <a href="#badminton">Badminton</a>
-    <a href="#desk">Desk Setup</a>
-    <a href="#electronics">Electronics</a>
+    <a href="#journey"><span class="nav-flip" data-text="My Journey">My Journey</span></a>
+    <a href="#map"><span class="nav-flip" data-text="Map">Map</span></a>
+    <a href="#log"><span class="nav-flip" data-text="Trip Log">Trip Log</span></a>
+    <a href="#badminton"><span class="nav-flip" data-text="Badminton">Badminton</span></a>
+    <a href="#desk"><span class="nav-flip" data-text="Desk Setup">Desk Setup</span></a>
+    <a href="#electronics"><span class="nav-flip" data-text="Electronics">Electronics</span></a>
   </div>
   <div class="nav-right">
     <a class="nav-cta" href="#" target="_blank" rel="noopener" id="igLink">Say Hi</a>
@@ -398,6 +407,7 @@
 </nav>
 
 <header class="hero">
+  <div class="hero-photo-bg"><img src="images/surya-portrait.jpg" alt="Surya"></div>
   <div class="glow g1"></div>
   <div class="glow g2"></div>
 
@@ -412,12 +422,7 @@
     </div>
   </div>
 
-  <div class="hero-main">
-    <h1 class="headline">SURYA<br><span class="epic">EPIC</span></h1>
-    <div class="hero-photo">
-      <img src="images/surya-portrait.jpg" alt="Surya">
-    </div>
-  </div>
+  <h1 class="headline">SURYA<br><span class="epic">EPIC</span></h1>
 
   <div class="hero-bottom">
     <span class="scroll-hint">(Scroll)</span>
