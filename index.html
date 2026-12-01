@@ -103,9 +103,9 @@
   }
   .hero-meta .line{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;line-height:1.5;}
 
-  .hero-name-wrap{position:relative;z-index:1;max-width:720px;}
+  .hero-name-wrap{position:relative;z-index:1;max-width:1040px;}
   h1.headline{
-    font-size:clamp(50px,11vw,190px);
+    font-size:clamp(64px,16vw,280px);
     font-weight:900;letter-spacing:-0.03em;line-height:0.88;
     text-transform:uppercase;color:#fff;
     margin:0;
@@ -878,8 +878,8 @@
     const ctx = canvas.getContext('2d');
 
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
-    const SPACING = 6;
-    const INFLUENCE = 110;
+    const SPACING = 7;
+    const INFLUENCE = 150;
     let W = 0, H = 0, lineH = 0;
     let particles = [];
     let mouse = { x: -9999, y: -9999, active: false };
@@ -931,10 +931,11 @@
           let targetX = p.ox, targetY = p.oy, targetR = 1.4;
           if (mouse.active && dist < INFLUENCE){
             const t = 1 - dist / INFLUENCE;
-            const angle = Math.atan2(dy, dx) + t * 2.4;
-            targetX = mouse.x + Math.cos(angle) * dist;
-            targetY = mouse.y + Math.sin(angle) * dist;
-            targetR = 1.4 + t * 3.4;
+            const angle = Math.atan2(dy, dx) + t * 2.6;
+            const zoomedDist = dist * (1 + t * 1.1);
+            targetX = mouse.x + Math.cos(angle) * zoomedDist;
+            targetY = mouse.y + Math.sin(angle) * zoomedDist;
+            targetR = 1.4 + Math.pow(t, 1.6) * 6.5;
           }
           p.x += (targetX - p.x) * 0.18;
           p.y += (targetY - p.y) * 0.18;
