@@ -7,111 +7,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <style>
-  :root{
-    --bg:#060607; --text:#f3f3ef; --muted:#8d9097;
-    --accent:#c9ff4d; --accent-ink:#0b0d06; --border:rgba(255,255,255,0.14);
-  }
+  :root{ --bg:#060607; --text:#f3f3ef; --muted:#8d9097; --accent:#c9ff4d; --accent-ink:#0b0d06; }
   *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--bg);color:var(--text);
-    font-family:'Archivo',system-ui,-apple-system,Helvetica,Arial,sans-serif;
-    overflow-x:hidden;
-  }
-  a{color:inherit;text-decoration:none;}
+  html{background:#000;}
+  body{background:#000;color:var(--text);font-family:'Archivo',system-ui,sans-serif;overflow-x:hidden;}
+  #canvasWrap{position:fixed;inset:0;z-index:0;}
+  canvas{display:block;width:100%;height:100%;}
 
-  nav{
-    position:fixed;top:0;left:0;right:0;z-index:100;
-    display:flex;align-items:flex-start;justify-content:space-between;
-    padding:24px 6vw;pointer-events:none;
-  }
-  nav .brand, nav .back{pointer-events:auto;}
-  .brand{
-    font-weight:800;letter-spacing:0.5px;font-size:14px;text-transform:uppercase;color:#fff;
-    display:flex;align-items:center;gap:10px;
-  }
-  .brand .badge{
-    width:26px;height:26px;border:1.5px solid var(--text);border-radius:50%;
-    display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  }
-  .brand .badge svg{width:13px;height:13px;color:var(--text);}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:flex-start;justify-content:space-between;padding:24px 6vw;pointer-events:none;}
+  nav a{pointer-events:auto;}
+  .brand{font-weight:800;letter-spacing:0.5px;font-size:14px;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;}
+  .brand .badge{width:26px;height:26px;border:1.5px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .brand .badge svg{width:13px;height:13px;color:#fff;}
   .brand span{color:var(--accent);}
-  .back{
-    font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);
-    display:flex;align-items:center;gap:8px;transition:color .15s ease;
-  }
+  .back{font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;}
   .back:hover{color:var(--accent);}
 
-  /* SCENE */
-  .jy-scroller{position:relative;height:1500vh;}
-  .jy-sticky{position:sticky;top:0;height:100vh;overflow:hidden;}
+  .jy-scroller{height:1500vh;position:relative;z-index:1;pointer-events:none;}
 
-  .jy-sky{position:absolute;inset:0;}
-  .jy-stars{position:absolute;inset:0;opacity:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%, #fff 100%, transparent),radial-gradient(1.5px 1.5px at 70% 20%, #fff 100%, transparent),radial-gradient(1px 1px at 40% 60%, #fff 100%, transparent),radial-gradient(1px 1px at 85% 70%, #fff 100%, transparent),radial-gradient(1.5px 1.5px at 55% 85%, #fff 100%, transparent),radial-gradient(1px 1px at 15% 80%, #fff 100%, transparent),radial-gradient(1px 1px at 92% 40%, #fff 100%, transparent);}
-
-  .jy-globe{
-    position:absolute;top:50%;left:50%;width:150px;height:150px;border-radius:50%;
-    transform:translate(-50%,-50%) scale(1);
-    background:radial-gradient(circle at 35% 30%, #4fa8d8, #1c5a8c 55%, #0d3356 100%);
-    box-shadow:0 0 60px rgba(79,168,216,0.5), inset -20px -16px 40px rgba(0,0,0,0.5), inset 10px 10px 24px rgba(255,255,255,0.15);
-    overflow:hidden;z-index:5;
-  }
-  .jy-globe::before, .jy-globe::after{
-    content:'';position:absolute;background:#3f8f5c;border-radius:48% 52% 40% 60%/50% 40% 60% 50%;
-  }
-  .jy-globe::before{width:70px;height:55px;top:18px;left:15px;transform:rotate(-15deg);}
-  .jy-globe::after{width:55px;height:65px;bottom:10px;right:10px;transform:rotate(20deg);background:#357a4e;}
-
-  .jy-ground{position:absolute;left:0;right:0;bottom:0;height:16vh;min-height:110px;}
-  .jy-ground::after{
-    content:'';position:absolute;top:0;left:0;right:0;height:3px;
-    background:rgba(255,255,255,0.18);
-  }
-  .jy-road-line{
-    position:absolute;left:0;right:0;bottom:7vh;height:3px;
-    background-image:linear-gradient(90deg, rgba(255,255,255,0.55) 0 24px, transparent 24px 48px);
-    background-size:48px 3px;background-repeat:repeat-x;
-    opacity:0;
-  }
-
-  .jy-setpiece{
-    position:absolute;bottom:16vh;
-    opacity:0;pointer-events:none;will-change:transform,opacity;
-  }
-  .jy-setpiece img{display:block;filter:drop-shadow(0 18px 24px rgba(0,0,0,.4));border-radius:4px;}
-  .jy-emoji{font-size:min(10vw,120px);filter:drop-shadow(0 16px 20px rgba(0,0,0,.4));}
-  .jy-cloud{position:absolute;font-size:min(7vw,90px);opacity:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));}
-
-  .jy-character{
-    position:absolute;left:24%;bottom:16vh;width:120px;height:170px;
-    transform-origin:50% 100%;z-index:4;
-  }
-  .jy-character svg{width:100%;height:100%;overflow:visible;}
-  .jy-leg, .jy-arm, .jy-prop{transform-box:view-box;}
-  .jy-prop{opacity:0;}
-
-  .jy-bike{
-    position:absolute;left:24%;bottom:16vh;width:120px;height:170px;
-    transform-origin:50% 100%;opacity:0;z-index:3;
-  }
-  .jy-bike svg{width:100%;height:100%;overflow:visible;}
-  .jy-bike .wheel{transform-box:view-box;}
-
-  .jy-progress{position:absolute;left:0;right:0;bottom:30px;padding:0 8vw;}
-  .jp-track{position:relative;max-width:420px;margin:0 auto;height:2px;background:rgba(255,255,255,0.14);border-radius:2px;}
+  .jy-progress{position:fixed;left:0;right:0;bottom:30px;padding:0 8vw;z-index:50;pointer-events:none;}
+  .jp-track{position:relative;max-width:420px;margin:0 auto;height:2px;background:rgba(255,255,255,0.25);border-radius:2px;}
   .jp-fill{position:absolute;top:0;left:0;height:100%;width:0%;background:var(--accent);border-radius:2px;}
-  .jp-pin{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:16px;}
+  .jp-pin{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(201,255,77,.8);}
 
   .jy-hint{
-    position:absolute;left:50%;bottom:66px;transform:translateX(-50%);
-    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
-    opacity:1;transition:opacity .4s ease;
+    position:fixed;left:50%;bottom:66px;transform:translateX(-50%);z-index:50;
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.75);
+    opacity:1;transition:opacity .4s ease;pointer-events:none;
   }
   .jy-hint.hide{opacity:0;}
 
   .jy-end{
-    position:relative;z-index:1;min-height:100vh;
+    position:relative;z-index:2;min-height:100vh;background:#060607;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;gap:22px;padding:60px 6vw;
   }
@@ -122,29 +51,22 @@
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     padding:14px 28px;border-radius:2px;font-weight:700;font-size:12.5px;
     letter-spacing:0.5px;text-transform:uppercase;border:1px solid var(--text);
-    transition:transform .15s ease, background .15s ease, color .15s ease;
+    transition:transform .15s ease, background .15s ease, color .15s ease;color:var(--text);text-decoration:none;
   }
   .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
   .btn.primary:hover{transform:translateY(-2px);}
 
-  /* CUSTOM CURSOR */
   html.has-custom-cursor, html.has-custom-cursor *{cursor:none !important;}
-  .cursor-shuttle{
-    position:fixed;top:0;left:0;width:30px;height:30px;
-    pointer-events:none;z-index:9998;opacity:0;transition:opacity .2s ease;will-change:transform;
-  }
+  .cursor-shuttle{position:fixed;top:0;left:0;width:30px;height:30px;pointer-events:none;z-index:9998;opacity:0;transition:opacity .2s ease;will-change:transform;}
   .cursor-shuttle.active{opacity:1;}
   .cursor-shuttle svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px rgba(201,255,77,.55));}
 
-  @media (max-width:760px){
-    .jy-character, .jy-bike{left:14%;width:90px;height:128px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;scroll-behavior:auto !important;}
-  }
+  @media (prefers-reduced-motion: reduce){ *{transition-duration:0.001ms !important;} }
 </style>
 </head>
 <body>
+
+<div id="canvasWrap"></div>
 
 <div class="cursor-shuttle" id="cursorShuttle" aria-hidden="true">
   <svg viewBox="0 0 32 32" fill="none">
@@ -160,200 +82,16 @@
 
 <nav>
   <a class="brand" href="index.html">
-    <span class="badge">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5Z" fill="currentColor" stroke="none"/>
-      </svg>
-    </span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5Z" fill="currentColor" stroke="none"/></svg></span>
     SURYA <span>EPIC</span>
   </a>
   <a class="back" href="index.html">&larr; Back home</a>
 </nav>
 
-<div class="jy-scroller" id="jyScroller">
-  <div class="jy-sticky">
-    <div class="jy-sky" id="jySky"></div>
-    <div class="jy-stars" id="jyStars"></div>
-    <div class="jy-globe" id="jyGlobe"></div>
-
-    <div class="jy-ground" id="jyGround"></div>
-    <div class="jy-road-line" id="jyRoad"></div>
-
-    <span class="jy-cloud" id="cloud1" style="left:12%;top:18vh;">&#9729;&#65039;</span>
-    <span class="jy-cloud" id="cloud2" style="left:68%;top:10vh;">&#9729;&#65039;</span>
-    <span class="jy-cloud" id="cloud3" style="left:40%;top:24vh;">&#9729;&#65039;</span>
-
-    <!-- village palms -->
-    <span class="jy-setpiece sp" id="sp-palm1" style="left:14%;"><span class="jy-emoji" style="font-size:min(9vw,100px);">&#127796;</span></span>
-    <span class="jy-setpiece sp" id="sp-palm2" style="left:52%;"><span class="jy-emoji" style="font-size:min(7vw,76px);">&#127796;</span></span>
-    <span class="jy-setpiece sp" id="sp-palm3" style="left:82%;"><span class="jy-emoji" style="font-size:min(10vw,112px);">&#127796;</span></span>
-    <span class="jy-setpiece sp" id="sp-hut" style="left:66%;"><span class="jy-emoji" style="font-size:min(8vw,90px);">&#127969;</span></span>
-
-    <!-- school (illustrated) -->
-    <div class="jy-setpiece sp" id="sp-school" style="left:62%;width:min(32vw,360px);">
-      <svg viewBox="0 0 300 220" width="100%">
-        <rect x="10" y="60" width="280" height="150" rx="4" fill="#f4e4c1"/>
-        <rect x="10" y="60" width="280" height="18" fill="#c0392b"/>
-        <polygon points="0,62 150,10 300,62" fill="#9c2a1e"/>
-        <rect x="40" y="90" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="95" y="90" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="175" y="90" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="230" y="90" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="40" y="145" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="230" y="145" width="34" height="34" fill="#4a6fa5"/>
-        <rect x="128" y="130" width="46" height="80" rx="2" fill="#5a3a24" id="schoolDoor"/>
-        <rect x="140" y="4" width="4" height="22" fill="#6b6b6b"/>
-        <polygon points="144,6 144,16 164,11" fill="#c0392b"/>
-      </svg>
-    </div>
-
-    <!-- vijayawada: real photo -->
-    <div class="jy-setpiece sp" id="sp-vijay" style="left:60%;width:min(42vw,560px);">
-      <img src="images/buildings/sri-chaitanya-final.jpg" alt="" style="width:100%;height:auto;">
-      <div id="vijayDoor" style="position:absolute;left:46%;bottom:0;width:10%;height:38%;background:#1a1410;border-radius:2px 2px 0 0;"></div>
-    </div>
-
-    <!-- chennai: illustrated Vel Tech style -->
-    <div class="jy-setpiece sp" id="sp-chennai" style="left:60%;width:min(40vw,480px);">
-      <svg viewBox="0 0 420 220" width="100%">
-        <rect x="0" y="70" width="190" height="140" fill="#f1dfc0"/>
-        <g fill="#8a2332">
-          <rect x="6" y="70" width="18" height="140"/>
-          <rect x="42" y="70" width="18" height="140"/>
-          <rect x="78" y="70" width="18" height="140"/>
-          <rect x="114" y="70" width="18" height="140"/>
-          <rect x="150" y="70" width="18" height="140"/>
-        </g>
-        <g fill="#f1dfc0">
-          <circle cx="15" cy="100" r="7"/><circle cx="51" cy="100" r="7"/><circle cx="87" cy="100" r="7"/><circle cx="123" cy="100" r="7"/><circle cx="159" cy="100" r="7"/>
-          <circle cx="15" cy="140" r="7"/><circle cx="51" cy="140" r="7"/><circle cx="87" cy="140" r="7"/><circle cx="123" cy="140" r="7"/><circle cx="159" cy="140" r="7"/>
-        </g>
-        <rect x="170" y="90" width="60" height="120" fill="#2c3e4a"/>
-        <rect x="178" y="98" width="44" height="100" fill="#4a8fa0" opacity="0.75"/>
-        <rect x="225" y="70" width="195" height="140" fill="#f1dfc0"/>
-        <g fill="#8a2332">
-          <rect x="232" y="70" width="18" height="140"/>
-          <rect x="268" y="70" width="18" height="140"/>
-          <rect x="304" y="70" width="18" height="140"/>
-          <rect x="340" y="70" width="18" height="140"/>
-          <rect x="376" y="70" width="18" height="140"/>
-        </g>
-        <g fill="#f1dfc0">
-          <circle cx="241" cy="100" r="7"/><circle cx="277" cy="100" r="7"/><circle cx="313" cy="100" r="7"/><circle cx="349" cy="100" r="7"/><circle cx="385" cy="100" r="7"/>
-          <circle cx="241" cy="140" r="7"/><circle cx="277" cy="140" r="7"/><circle cx="313" cy="140" r="7"/><circle cx="349" cy="140" r="7"/><circle cx="385" cy="140" r="7"/>
-        </g>
-        <rect x="186" y="170" width="48" height="40" rx="2" fill="#19242b" id="chennaiDoor"/>
-      </svg>
-    </div>
-
-    <!-- hyderabad: badminton court -->
-    <div class="jy-setpiece sp" id="sp-hyd" style="left:60%;width:min(30vw,340px);">
-      <svg viewBox="0 0 300 180" width="100%">
-        <rect x="0" y="40" width="300" height="130" fill="#1f6b3a"/>
-        <rect x="20" y="60" width="260" height="100" fill="none" stroke="#fff" stroke-width="3"/>
-        <line x1="150" y1="60" x2="150" y2="160" stroke="#fff" stroke-width="2"/>
-        <line x1="20" y1="90" x2="280" y2="90" stroke="#fff" stroke-width="2"/>
-        <line x1="20" y1="130" x2="280" y2="130" stroke="#fff" stroke-width="2"/>
-        <line x1="150" y1="10" x2="150" y2="60" stroke="#ccc" stroke-width="3"/>
-        <rect x="140" y="4" width="20" height="56" fill="none" stroke="#eee" stroke-width="2"/>
-      </svg>
-    </div>
-
-    <!-- fiu: illustrated glass building -->
-    <div class="jy-setpiece sp" id="sp-fiu" style="left:58%;width:min(42vw,520px);">
-      <svg viewBox="0 0 440 220" width="100%">
-        <rect x="0" y="40" width="130" height="170" fill="#e9dfc8"/>
-        <g fill="#8fb8c2" opacity="0.8">
-          <rect x="10" y="50" width="16" height="16"/><rect x="34" y="50" width="16" height="16"/><rect x="58" y="50" width="16" height="16"/><rect x="82" y="50" width="16" height="16"/><rect x="106" y="50" width="16" height="16"/>
-          <rect x="10" y="74" width="16" height="16"/><rect x="34" y="74" width="16" height="16"/><rect x="58" y="74" width="16" height="16"/><rect x="82" y="74" width="16" height="16"/><rect x="106" y="74" width="16" height="16"/>
-          <rect x="10" y="98" width="16" height="16"/><rect x="34" y="98" width="16" height="16"/><rect x="58" y="98" width="16" height="16"/><rect x="82" y="98" width="16" height="16"/><rect x="106" y="98" width="16" height="16"/>
-          <rect x="10" y="122" width="16" height="16"/><rect x="34" y="122" width="16" height="16"/><rect x="58" y="122" width="16" height="16"/><rect x="82" y="122" width="16" height="16"/><rect x="106" y="122" width="16" height="16"/>
-        </g>
-        <polygon points="130,90 260,70 260,210 130,210" fill="#b7e0c8" opacity="0.85"/>
-        <polygon points="260,70 300,100 300,210 260,210" fill="#9fd4c0" opacity="0.9"/>
-        <rect x="178" y="160" width="36" height="50" fill="#2b3a33" id="fiuDoor"/>
-        <text x="190" y="70" font-size="1" fill="transparent">.</text>
-      </svg>
-    </div>
-
-    <div class="jy-character" id="jyChar">
-      <svg viewBox="0 0 100 150">
-        <ellipse id="shadow" cx="50" cy="146" rx="26" ry="5" fill="#000" opacity="0.35"/>
-        <g id="charGroup">
-          <g class="jy-leg" id="legBack" style="transform-origin:50px 100px;">
-            <rect x="45" y="99" width="10" height="32" rx="5" fill="#e3a65c"/>
-            <rect x="42" y="128" width="16" height="6" rx="2.5" fill="#7a4e2d"/>
-          </g>
-          <g class="jy-arm" id="armBack" style="transform-origin:50px 64px;">
-            <rect x="41" y="63" width="9" height="28" rx="4.5" fill="#e3a65c"/>
-          </g>
-          <g class="jy-prop" id="propBackpack" style="transform-origin:50px 70px;">
-            <rect x="62" y="58" width="16" height="26" rx="5" fill="#2255a4"/>
-            <rect x="65" y="54" width="10" height="8" rx="3" fill="#1d4786"/>
-          </g>
-          <path d="M36 56 Q50 48 64 56 L64 88 Q50 95 36 88 Z" fill="#b5241b"/>
-          <path d="M46 56 L54 56 L52.5 86 L47.5 86 Z" fill="#e3a65c"/>
-          <rect x="38" y="84" width="24" height="16" rx="6" fill="#1e3a6e"/>
-          <g class="jy-arm" id="armFront" style="transform-origin:50px 64px;">
-            <rect x="50" y="63" width="9" height="28" rx="4.5" fill="#e3a65c"/>
-            <g class="jy-prop" id="propRacket">
-              <rect x="52" y="58" width="4" height="30" rx="2" fill="#555"/>
-              <ellipse cx="54" cy="50" rx="14" ry="18" fill="none" stroke="#c9ff4d" stroke-width="3"/>
-              <path d="M42 50 H66 M54 33 V67" stroke="#dedede" stroke-width="1"/>
-            </g>
-          </g>
-          <g class="jy-leg" id="legFront" style="transform-origin:50px 100px;">
-            <rect x="45" y="99" width="10" height="32" rx="5" fill="#e3a65c"/>
-            <rect x="42" y="128" width="16" height="6" rx="2.5" fill="#8a5c36"/>
-          </g>
-          <rect x="45" y="46" width="10" height="12" fill="#e3a65c"/>
-          <circle id="head" cx="50" cy="32" r="21" fill="#e3a65c"/>
-          <path d="M27 28 Q29 8 50 8 Q71 8 73 28 Q67 17 50 17 Q33 17 27 28Z" fill="#141010"/>
-          <circle cx="42" cy="34" r="2.5" fill="#1c140f"/>
-          <circle cx="58" cy="34" r="2.5" fill="#1c140f"/>
-          <path d="M40 43 Q50 49 60 43" stroke="#7a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M34 39 L38 43" stroke="#9c4a2a" stroke-width="1.6" stroke-linecap="round"/>
-          <ellipse cx="50" cy="13" rx="29" ry="6.5" fill="#e3c468"/>
-          <path d="M35 13 Q35 1 50 1 Q65 1 65 13 Z" fill="#edd27e"/>
-          <rect x="35" y="10.5" width="30" height="4" fill="#8a3b2b"/>
-        </g>
-        <g class="jy-prop" id="propPaper" style="transform-origin:58px 80px;">
-          <rect x="54" y="74" width="18" height="24" rx="1" fill="#fdfdf6" stroke="#ccc" stroke-width="1"/>
-          <line x1="57" y1="80" x2="69" y2="80" stroke="#aaa" stroke-width="1"/>
-          <line x1="57" y1="85" x2="69" y2="85" stroke="#aaa" stroke-width="1"/>
-          <line x1="57" y1="90" x2="65" y2="90" stroke="#aaa" stroke-width="1"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="jy-bike" id="jyBike">
-      <svg viewBox="0 0 100 150">
-        <g class="wheel" id="wheelBack" style="transform-origin:34px 128px;">
-          <circle cx="34" cy="128" r="16" fill="none" stroke="#222" stroke-width="4"/>
-          <circle cx="34" cy="128" r="3" fill="#222"/>
-          <line x1="34" y1="112" x2="34" y2="144" stroke="#222" stroke-width="1.5"/>
-          <line x1="18" y1="128" x2="50" y2="128" stroke="#222" stroke-width="1.5"/>
-        </g>
-        <g class="wheel" id="wheelFront" style="transform-origin:76px 128px;">
-          <circle cx="76" cy="128" r="16" fill="none" stroke="#222" stroke-width="4"/>
-          <circle cx="76" cy="128" r="3" fill="#222"/>
-          <line x1="76" y1="112" x2="76" y2="144" stroke="#222" stroke-width="1.5"/>
-          <line x1="60" y1="128" x2="92" y2="128" stroke="#222" stroke-width="1.5"/>
-        </g>
-        <path d="M34 128 L55 90 L76 128 M55 90 L55 70 M44 128 H66" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-
-    <div class="jy-hint" id="jyHint">(Scroll)</div>
-
-    <div class="jy-progress">
-      <div class="jp-track">
-        <div class="jp-fill" id="jpFill"></div>
-        <div class="jp-pin" id="jpPin">&#128313;</div>
-      </div>
-    </div>
-  </div>
+<div class="jy-scroller" id="jyScroller"></div>
+<div class="jy-hint" id="jyHint">(Scroll)</div>
+<div class="jy-progress">
+  <div class="jp-track"><div class="jp-fill" id="jpFill"></div><div class="jp-pin" id="jpPin"></div></div>
 </div>
 
 <div class="jy-end">
@@ -363,266 +101,507 @@
 </div>
 
 <script>
-  // CUSTOM CURSOR
-  (function(){
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.documentElement.classList.add('has-custom-cursor');
-    const el = document.getElementById('cursorShuttle');
-    let mx = innerWidth/2, my = innerHeight/2, cx = mx, cy = my;
-    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; el.classList.add('active'); });
-    document.addEventListener('mouseleave', () => el.classList.remove('active'));
-    document.addEventListener('mouseenter', () => el.classList.add('active'));
-    function loop(){
-      const px = cx, py = cy;
-      cx += (mx - cx) * 0.25; cy += (my - cy) * 0.25;
-      const vx = cx - px, vy = cy - py;
-      const angle = (Math.hypot(vx, vy) > 0.15) ? Math.atan2(vy, vx) * 180 / Math.PI + 90 : 0;
-      el.style.transform = `translate(${cx - 15}px, ${cy - 15}px) rotate(${angle}deg)`;
-      requestAnimationFrame(loop);
-    }
-    loop();
+// ============================= CUSTOM CURSOR =============================
+(function(){
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('has-custom-cursor');
+  const el = document.getElementById('cursorShuttle');
+  let mx = innerWidth/2, my = innerHeight/2, cx = mx, cy = my;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; el.classList.add('active'); });
+  document.addEventListener('mouseleave', () => el.classList.remove('active'));
+  document.addEventListener('mouseenter', () => el.classList.add('active'));
+  (function loop(){
+    const px = cx, py = cy;
+    cx += (mx - cx) * 0.25; cy += (my - cy) * 0.25;
+    const vx = cx - px, vy = cy - py;
+    const angle = (Math.hypot(vx, vy) > 0.15) ? Math.atan2(vy, vx) * 180 / Math.PI + 90 : 0;
+    el.style.transform = `translate(${cx - 15}px, ${cy - 15}px) rotate(${angle}deg)`;
+    requestAnimationFrame(loop);
   })();
+})();
 
-  // JOURNEY SCENE
-  (function(){
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const scroller = document.getElementById('jyScroller');
-    const sky = document.getElementById('jySky');
-    const stars = document.getElementById('jyStars');
-    const globe = document.getElementById('jyGlobe');
-    const ground = document.getElementById('jyGround');
-    const road = document.getElementById('jyRoad');
-    const charEl = document.getElementById('jyChar');
-    const bikeEl = document.getElementById('jyBike');
-    const wheelFront = document.getElementById('wheelFront');
-    const wheelBack = document.getElementById('wheelBack');
-    const legFront = document.getElementById('legFront');
-    const legBack = document.getElementById('legBack');
-    const armFront = document.getElementById('armFront');
-    const armBack = document.getElementById('armBack');
-    const propBackpack = document.getElementById('propBackpack');
-    const propPaper = document.getElementById('propPaper');
-    const propRacket = document.getElementById('propRacket');
-    const hint = document.getElementById('jyHint');
-    const jpFill = document.getElementById('jpFill');
-    const jpPin = document.getElementById('jpPin');
-    const clouds = [document.getElementById('cloud1'), document.getElementById('cloud2'), document.getElementById('cloud3')];
+// ============================= 3D SCENE =============================
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wrap = document.getElementById('canvasWrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
 
-    // sky/ground color zones (no text — purely visual pacing)
-    const zones = [
-      { from:0.000, sky:['#04070f','#0a1230'], ground:'#04070f' },
-      { from:0.030, sky:['#2a1f3d','#d98a52'], ground:'#3a5a2e' },
-      { from:0.090, sky:['#5aa7d6','#cfe9f7'], ground:'#6b8f52' },
-      { from:0.210, sky:['#6fb6e0','#dff0fa'], ground:'#7a7a6a' },
-      { from:0.300, sky:['#e2a24a','#f6d98a'], ground:'#9c8a5e' },
-      { from:0.430, sky:['#e8b86a','#f3dca0'], ground:'#8a8276' },
-      { from:0.500, sky:['#2f5d7a','#7fb8c9'], ground:'#5a5f66' },
-      { from:0.630, sky:['#3a5a74','#8aa8b8'], ground:'#6a6a64' },
-      { from:0.690, sky:['#3a3a5c','#8c7aa8'], ground:'#2f6b3a' },
-      { from:0.800, sky:['#0d2b4a','#4a90c9'], ground:'#2c4a63' },
-      { from:0.940, sky:['#1a6fa8','#8fd3f0'], ground:'#d9c79a' },
-      { from:1.001, sky:['#1a6fa8','#8fd3f0'], ground:'#d9c79a' }
-    ];
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 1200);
 
-    // decorative set-pieces: independent fade windows, no text
-    const SETPIECES = [
-      { el: byId('sp-palm1'), from:0.02, to:0.11, drift:60 },
-      { el: byId('sp-palm2'), from:0.02, to:0.11, drift:90 },
-      { el: byId('sp-palm3'), from:0.02, to:0.11, drift:40 },
-      { el: byId('sp-hut'),   from:0.02, to:0.085, drift:70 },
-      { el: byId('sp-school'),from:0.095,to:0.21, drift:110, door:'schoolDoor' },
-      { el: byId('sp-vijay'), from:0.305,to:0.43, drift:110, door:'vijayDoor' },
-      { el: byId('sp-chennai'),from:0.505,to:0.63, drift:110, door:'chennaiDoor' },
-      { el: byId('sp-hyd'),   from:0.695,to:0.80, drift:90 },
-      { el: byId('sp-fiu'),   from:0.945,to:1.0,  drift:60 }
-    ];
-    function byId(id){ return document.getElementById(id); }
+const hemi = new THREE.HemisphereLight(0xffffff, 0x4a6b3a, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+sun.position.set(10, 18, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+sun.shadow.camera.far = 60;
+scene.add(sun);
+scene.add(sun.target);
 
-    // building "enter / exit" beats — character fades out briefly, reappears with a prop
-    const BEATS = [
-      { enter:0.165, exit:0.185, prop:'paper' },
-      { enter:0.365, exit:0.385, prop:'paper' },
-      { enter:0.565, exit:0.585, prop:'paper' }
-    ];
-    const BIKE_RANGES = [[0.215,0.295], [0.435,0.495], [0.635,0.685]];
+// ---- ground strip (follows camera's Z so it's always under the action) ----
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x3a5a2e, flatShading: true });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 240), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
 
-    function lerp(a,b,t){ return a + (b-a)*t; }
-    function clamp01(v){ return Math.min(Math.max(v,0),1); }
-    function hexToRgb(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
-    function rgbLerp(c1,c2,t){
-      const a=hexToRgb(c1), b=hexToRgb(c2);
-      return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+// road dashes (static along the whole path, simple instanced boxes)
+const dashMat = new THREE.MeshStandardMaterial({ color: 0xf0f0ea, flatShading: true });
+const dashGeo = new THREE.BoxGeometry(0.4, 0.02, 1.6);
+const TOTAL_Z = 1400;
+const dashCount = Math.floor(TOTAL_Z / 3.2);
+const dashes = new THREE.InstancedMesh(dashGeo, dashMat, dashCount);
+dashes.receiveShadow = false;
+const _m = new THREE.Matrix4();
+for (let i=0;i<dashCount;i++){
+  _m.setPosition(0, 0.03, i*3.2);
+  dashes.setMatrixAt(i, _m);
+}
+scene.add(dashes);
+
+function stdMat(color, opts){ return new THREE.MeshStandardMaterial(Object.assign({ color, flatShading: true }, opts||{})); }
+
+// ============================= CHARACTER =============================
+const SKIN = 0xe3a65c, VEST = 0xb5241b, SHORTS = 0x1e3a6e, HAIR = 0x141010, STRAW = 0xe3c468, BAND = 0x8a3b2b;
+const character = new THREE.Group();
+
+const hip = new THREE.Group(); hip.position.set(0, 1.1, 0); character.add(hip);
+function makeLeg(sign){
+  const g = new THREE.Group(); g.position.x = sign*0.18;
+  const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.9, 4, 8), stdMat(SKIN));
+  thigh.position.y = -0.55; thigh.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.4), stdMat(sign>0?0x8a5c36:0x7a4e2d));
+  foot.position.set(0, -1.05, 0.08); foot.castShadow = true;
+  g.add(thigh, foot); hip.add(g); return g;
+}
+const legL = makeLeg(-1), legR = makeLeg(1);
+
+const shoulder = new THREE.Group(); shoulder.position.set(0, 2.0, 0); character.add(shoulder);
+function makeArm(sign){
+  const g = new THREE.Group(); g.position.x = sign*0.56;
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.8, 4, 8), stdMat(SKIN));
+  upper.position.y = -0.45; upper.castShadow = true;
+  g.add(upper); shoulder.add(g); return g;
+}
+const armL = makeArm(-1), armR = makeArm(1);
+
+// racket, nested in the right arm so it inherits the swing rotation
+const racket = new THREE.Group(); racket.position.set(0, -0.95, 0);
+const racketHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 6), stdMat(0x555555));
+racketHandle.position.y = -0.2;
+const racketHeadRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.03, 6, 16), stdMat(0xc9ff4d));
+racketHeadRing.position.y = 0.3;
+racket.add(racketHandle, racketHeadRing);
+racket.visible = false;
+armR.add(racket);
+
+// backpack, parented to the torso (shows while walking to primary school)
+const torsoGroup = new THREE.Group(); torsoGroup.position.y = 1.55; character.add(torsoGroup);
+const vest = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 4, 8), stdMat(VEST)); vest.castShadow = true;
+const chest = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.75, 0.08), stdMat(SKIN)); chest.position.z = 0.42;
+const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.4, 10), stdMat(SHORTS)); shorts.position.y = -0.55; shorts.castShadow = true;
+const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.26), stdMat(0x2255a4));
+backpack.position.set(0, 0.05, -0.5); backpack.castShadow = true; backpack.visible = false;
+torsoGroup.add(vest, chest, shorts, backpack);
+
+const headGroup = new THREE.Group(); headGroup.position.y = 2.65; character.add(headGroup);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), stdMat(SKIN)); head.castShadow = true;
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.53, 12, 8, 0, Math.PI*2, 0, Math.PI*0.4), stdMat(HAIR)); hair.position.y = 0.04;
+const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), stdMat(0x1c140f)); eyeL.position.set(-0.17, 0.02, 0.46);
+const eyeR = eyeL.clone(); eyeR.position.x = 0.17;
+const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.07, 16), stdMat(STRAW)); hatBrim.position.y = 0.32; hatBrim.castShadow = true;
+const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.5, 0.32, 16), stdMat(STRAW)); hatCrown.position.y = 0.52;
+const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.08, 16), stdMat(BAND)); hatBand.position.y = 0.38;
+headGroup.add(head, hair, eyeL, eyeR, hatBrim, hatCrown, hatBand);
+
+// paper prop, held near the front hand
+const paper = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.02), stdMat(0xfdfdf6));
+paper.position.set(0, -0.9, 0.15); paper.visible = false;
+armR.add(paper);
+
+scene.add(character);
+
+// ============================= BIKE =============================
+const bike = new THREE.Group();
+function makeWheel(x){
+  const w = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 16), stdMat(0x1c1c1c));
+  w.position.set(0, 0.42, x); w.castShadow = true;
+  return w;
+}
+const wheelBack = makeWheel(-0.55), wheelFront = makeWheel(0.55);
+const frameMat = stdMat(0xc0392b);
+const frameBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), frameMat);
+frameBar.rotation.z = Math.PI/2; frameBar.position.set(0, 0.42, 0);
+const frameUp = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.75, 6), frameMat);
+frameUp.rotation.x = -0.35; frameUp.position.set(0, 0.75, -0.25);
+const seat = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.3), stdMat(0x2a2a2a));
+seat.position.set(0, 1.12, -0.35);
+bike.add(wheelBack, wheelFront, frameBar, frameUp, seat);
+bike.visible = false;
+scene.add(bike);
+
+// ============================= CLOUDS =============================
+const cloudMat = stdMat(0xffffff, { roughness: 1 });
+function makeCloud(){
+  const g = new THREE.Group();
+  for (let i=0;i<4;i++){
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.9 + Math.random()*0.5, 7, 6), cloudMat);
+    s.position.set((Math.random()-0.5)*2.2, Math.random()*0.4, (Math.random()-0.5)*1.2);
+    g.add(s);
+  }
+  return g;
+}
+const clouds = [];
+for (let i=0;i<14;i++){
+  const c = makeCloud();
+  c.position.set((Math.random()-0.5)*40, 14+Math.random()*8, (i/14)*TOTAL_Z + Math.random()*40);
+  scene.add(c); clouds.push(c);
+}
+
+// ============================= WORLD: palms, village home =============================
+function makePalm(x,z,scale){
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.18,2.6,6), stdMat(0x8a5c36));
+  trunk.position.y = 1.3; trunk.castShadow = true;
+  g.add(trunk);
+  for (let i=0;i<6;i++){
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.22,1.6,4), stdMat(0x2f7a3f));
+    const a = (i/6)*Math.PI*2;
+    frond.position.set(Math.cos(a)*0.5, 2.7, Math.sin(a)*0.5);
+    frond.rotation.z = Math.cos(a)*0.9; frond.rotation.x = Math.sin(a)*0.9 + 1.1;
+    frond.castShadow = true;
+    g.add(frond);
+  }
+  g.position.set(x,0,z); g.scale.setScalar(scale||1);
+  scene.add(g);
+  return g;
+}
+[[-5,50,1],[6,70,0.8],[-7,95,1.1],[5,115,0.9],[-6,230,0.9],[6,260,1],[-5,610,1],[6,650,0.9],[-6,900,1]].forEach(([x,z,s])=>makePalm(x,z,s));
+
+function makeHouse(x,z){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3,2.2,2.6), stdMat(0xe9dfc2));
+  body.position.y = 1.1; body.castShadow = true; body.receiveShadow = true;
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4,1.3,4), stdMat(0xa0453a));
+  roof.position.y = 2.85; roof.rotation.y = Math.PI/4; roof.castShadow = true;
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.7,1.3,0.1), stdMat(0x5a3a24));
+  door.position.set(0,0.65,1.31);
+  g.add(body, roof, door);
+  g.position.set(x,0,z);
+  scene.add(g);
+  return g;
+}
+makeHouse(7, 85);
+
+// ============================= BUILDINGS =============================
+const texLoader = new THREE.TextureLoader();
+
+function makePhotoBuilding(x, z, photoUrl, w, h, d){
+  const g = new THREE.Group();
+  const tex = texLoader.load(photoUrl);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+  const sideMat = stdMat(0xcfc3a0);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), [sideMat,sideMat,sideMat,sideMat,sideMat,frontMat]);
+  box.position.y = h/2; box.castShadow = true; box.receiveShadow = true;
+  g.add(box);
+  g.position.set(x,0,z);
+  scene.add(g);
+  return g;
+}
+const vijayBuilding = makePhotoBuilding(-12, 511, 'images/buildings/sri-chaitanya-final.jpg', 9, 6, 2.2);
+
+function makeStripedTower(x, z){ // Vel Tech style: maroon pillars + cream recesses + glass core
+  const g = new THREE.Group();
+  const cream = stdMat(0xf1dfc0), maroon = stdMat(0x8a2332), glass = stdMat(0x2c4a5a, { metalness:0.2, roughness:0.3 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(10,5.5,2.4), cream);
+  base.position.y = 2.75; base.castShadow = true; base.receiveShadow = true;
+  g.add(base);
+  for (let i=0;i<6;i++){
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.6,5.6,0.35), maroon);
+    pillar.position.set(-4.5 + i*1.8, 2.8, -1.25); pillar.castShadow = true;
+    g.add(pillar);
+    for (let j=0;j<2;j++){
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.4,10), cream);
+      hole.rotation.x = Math.PI/2;
+      hole.position.set(-4.5+i*1.8, 1.6+j*2.2, -1.44);
+      g.add(hole);
     }
-    function triWindow(p, from, to, pad){
-      pad = (pad === undefined) ? 0.04 : pad;
-      const mid = (from+to)/2, half = Math.max((to-from)/2 + pad, 0.03);
-      return Math.max(0, 1 - Math.abs(p-mid)/half);
+  }
+  const core = new THREE.Mesh(new THREE.BoxGeometry(2.4,5.8,1.6), glass);
+  core.position.set(0.4, 2.9, -1.6); core.castShadow = true;
+  g.add(core);
+  g.position.set(x,0,z);
+  scene.add(g);
+  return g;
+}
+const chennaiBuilding = makeStripedTower(-13, 791);
+
+function makeFIUTower(x, z){
+  const g = new THREE.Group();
+  const cream = stdMat(0xe9dfc8), glassGreen = stdMat(0xa9d8bc, { metalness:0.1, roughness:0.25 }), glassTeal = stdMat(0x8fc4b8, { metalness:0.1, roughness:0.25 });
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(3.2,8,3), cream);
+  tower.position.y = 4; tower.castShadow = true; tower.receiveShadow = true;
+  g.add(tower);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(5,4.4,3), glassGreen);
+  wing.position.set(4.3,2.2,0); wing.castShadow = true;
+  g.add(wing);
+  const wing2 = new THREE.Mesh(new THREE.BoxGeometry(2.6,5,2.6), glassTeal);
+  wing2.position.set(7.6,2.5,0.3);
+  g.add(wing2);
+  g.position.set(x,0,z);
+  scene.add(g);
+  return g;
+}
+const fiuBuilding = makeFIUTower(-9, 1358);
+[[6,1340],[4,1375],[-8,1300]].forEach(([x,z])=>makePalm(x,z,1));
+
+function makeSchool(x,z){
+  const g = new THREE.Group();
+  const cream = stdMat(0xf4e4c1), red = stdMat(0xc0392b), blue = stdMat(0x4a6fa5);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(8,4,2.4), cream);
+  body.position.y = 2; body.castShadow = true; body.receiveShadow = true;
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.5,2.8), red); roof.position.y = 4.25;
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.1,2,0.15), stdMat(0x5a3a24)); door.position.set(0,1,-1.3);
+  g.add(body, roof, door);
+  for (let i=-1;i<=1;i+=2){
+    for (let j=0;j<2;j++){
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.1), blue);
+      win.position.set(i*2.6, 1.4+j*1.5, -1.25);
+      g.add(win);
     }
+  }
+  g.position.set(x,0,z);
+  scene.add(g);
+  return g;
+}
+const schoolBuilding = makeSchool(-10, 231);
 
-    let ticking = false;
+function makeCourt(x,z){
+  const g = new THREE.Group();
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(6,10), stdMat(0x1f6b3a));
+  court.rotation.x = -Math.PI/2; court.receiveShadow = true;
+  const net = new THREE.Mesh(new THREE.BoxGeometry(6.2,1.0,0.06), stdMat(0xeeeeee, { transparent:true, opacity:0.6 }));
+  net.position.y = 0.55;
+  g.add(court, net);
+  g.position.set(x,0.01,z);
+  scene.add(g);
+  return g;
+}
+makeCourt(5, 1043);
 
-    function render(){
-      ticking = false;
-      const rect = scroller.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      let progress = total > 0 ? (-rect.top) / total : 0;
-      progress = clamp01(progress);
+// ============================= ZONES (sky/fog color, no text) =============================
+function hx(c){ return new THREE.Color(c); }
+const zones = [
+  { from:0.000, sky:hx(0x04070f), ground:hx(0x04070f) },
+  { from:0.030, sky:hx(0x6fa8d8), ground:hx(0x3a5a2e) },
+  { from:0.090, sky:hx(0x5aa7d6), ground:hx(0x6b8f52) },
+  { from:0.210, sky:hx(0x6fb6e0), ground:hx(0x7a7a6a) },
+  { from:0.300, sky:hx(0xe2a24a), ground:hx(0x9c8a5e) },
+  { from:0.430, sky:hx(0xe8b86a), ground:hx(0x8a8276) },
+  { from:0.500, sky:hx(0x4f7c96), ground:hx(0x5a5f66) },
+  { from:0.630, sky:hx(0x4a6f84), ground:hx(0x6a6a64) },
+  { from:0.690, sky:hx(0x5a5a80), ground:hx(0x2f6b3a) },
+  { from:0.800, sky:hx(0x1f4a72), ground:hx(0x2c4a63) },
+  { from:0.940, sky:hx(0x4a9fc9), ground:hx(0xd9c79a) },
+  { from:1.001, sky:hx(0x4a9fc9), ground:hx(0xd9c79a) }
+];
 
-      hint.classList.toggle('hide', progress > 0.012);
+const BEATS = [
+  { enter:0.165, exit:0.185 },
+  { enter:0.365, exit:0.385 },
+  { enter:0.565, exit:0.585 }
+];
+const BIKE_RANGES = [[0.215,0.295],[0.435,0.495],[0.635,0.685]];
 
-      // find current zone pair for color blending
-      let zi = 0;
-      for (let i=0;i<zones.length-1;i++){ if (progress >= zones[i].from) zi = i; }
-      const z = zones[zi], zNext = zones[Math.min(zi+1, zones.length-1)];
-      const span = Math.max(zNext.from - z.from, 0.001);
-      const blendStart = zNext.from - span * 0.3;
-      const blendT = progress > blendStart ? clamp01((progress - blendStart) / (zNext.from - blendStart || 1)) : 0;
-      sky.style.background = `linear-gradient(180deg, ${rgbLerp(z.sky[0], zNext.sky[0], blendT)} 0%, ${rgbLerp(z.sky[1], zNext.sky[1], blendT)} 100%)`;
-      ground.style.background = rgbLerp(z.ground, zNext.ground, blendT);
+function lerp(a,b,t){ return a + (b-a)*t; }
+function clamp01(v){ return Math.min(Math.max(v,0),1); }
+function triWindow(p, from, to, pad){
+  pad = (pad === undefined) ? 0.04 : pad;
+  const mid = (from+to)/2, half = Math.max((to-from)/2 + pad, 0.03);
+  return Math.max(0, 1 - Math.abs(p-mid)/half);
+}
 
-      // globe intro
-      const gT = clamp01(progress / 0.03);
-      stars.style.opacity = Math.max(0, 1 - gT * 2.2);
-      if (gT < 1){
-        const scale = lerp(1, 46, Math.pow(gT, 1.6));
-        globe.style.transform = `translate(-50%,-50%) scale(${scale}) rotate(${gT*40}deg)`;
-        globe.style.opacity = gT > 0.55 ? Math.max(0, 1 - (gT-0.55)/0.45) : 1;
-      } else {
-        globe.style.opacity = 0;
-      }
+const jpFill = document.getElementById('jpFill');
+const jpPin = document.getElementById('jpPin');
+const hint = document.getElementById('jyHint');
+const scroller = document.getElementById('jyScroller');
 
-      // road line visible once out of the globe intro
-      road.style.opacity = progress > 0.028 ? 1 : 0;
+const tmpColor = new THREE.Color();
+let ticking = false;
 
-      // set-pieces
-      SETPIECES.forEach(sp => {
-        const op = triWindow(progress, sp.from, sp.to);
-        sp.el.style.opacity = op;
-        const mid = (sp.from + sp.to) / 2;
-        const drift = (progress - mid) * -sp.drift;
-        sp.el.style.transform = `translateX(${drift}px) translateY(${(1-op)*6}%)`;
-      });
+function render(progress){
+  // sky / fog / ground color blend
+  let zi = 0;
+  for (let i=0;i<zones.length-1;i++){ if (progress >= zones[i].from) zi = i; }
+  const z = zones[zi], zNext = zones[Math.min(zi+1, zones.length-1)];
+  const span = Math.max(zNext.from - z.from, 0.001);
+  const blendStart = zNext.from - span*0.3;
+  const blendT = progress > blendStart ? clamp01((progress-blendStart)/(zNext.from-blendStart || 1)) : 0;
+  tmpColor.copy(z.sky).lerp(zNext.sky, blendT);
+  scene.background = tmpColor.clone();
+  scene.fog = new THREE.Fog(tmpColor.getHex(), 40, 160);
+  groundMat.color.copy(z.ground).lerp(zNext.ground, blendT);
 
-      // clouds drift continuously, fade near the very end
-      clouds.forEach((c, i) => {
-        const speed = 220 + i * 60;
-        const offset = ((progress * speed) + i * 300) % 1400;
-        c.style.transform = `translateX(${-offset}px)`;
-        c.style.opacity = progress < 0.03 ? 0 : (progress > 0.95 ? Math.max(0, 1-(progress-0.95)/0.05) : 0.85);
-      });
+  // globe intro
+  const gT = clamp01(progress/0.03);
 
-      // progress bar
-      jpFill.style.width = (progress * 100) + '%';
-      jpPin.style.left = (progress * 100) + '%';
+  // which beat / bike / racket
+  let insideBuilding = false, paperOp = 0;
+  BEATS.forEach(b => { if (progress>=b.enter && progress<=b.exit) insideBuilding = true; paperOp = Math.max(paperOp, triWindow(progress, b.exit, b.exit+0.02, 0)); });
+  const biking = BIKE_RANGES.some(([a,b]) => progress>=a && progress<=b);
+  const racketOn = (progress>=0.70 && progress<=0.795);
+  const backpackOp = triWindow(progress, 0.125, 0.165, 0);
 
-      if (reduce){ return; }
+  backpack.visible = backpackOp > 0.05;
+  paper.visible = paperOp > 0.05;
+  racket.visible = racketOn;
+  bike.visible = biking && !reduce;
+  character.visible = !insideBuilding;
 
-      // is a building actively being entered right now?
-      let insideBuilding = false;
-      let paperOpacity = 0;
-      BEATS.forEach(b => {
-        if (progress >= b.enter && progress <= b.exit) insideBuilding = true;
-        paperOpacity = Math.max(paperOpacity, triWindow(progress, b.exit, b.exit + 0.02, 0));
-      });
+  // character world position along Z + growth scale
+  const charZ = progress * TOTAL_Z;
+  let scale;
+  if (progress < 0.034) scale = 0.42;
+  else if (progress < 0.07) scale = lerp(0.46,0.6,(progress-0.034)/0.036);
+  else if (progress < 0.21) scale = lerp(0.6,0.74,(progress-0.07)/0.14);
+  else if (progress < 0.43) scale = lerp(0.74,0.84,(progress-0.21)/0.22);
+  else if (progress < 0.63) scale = lerp(0.84,0.92,(progress-0.43)/0.20);
+  else scale = lerp(0.92,1,Math.min((progress-0.63)/0.2,1));
 
-      // is this a bike-travel stretch?
-      const biking = BIKE_RANGES.some(([a,b]) => progress >= a && progress <= b);
-      bikeEl.style.opacity = biking ? 1 : 0;
+  let mode = 'walk', rotX = 0, bodyY = 0, bodyRotY = 0;
+  if (progress < 0.045) mode = (progress<0.034) ? 'fall' : 'crawl';
+  else if (progress < 0.07) mode = 'standup';
+  else if (biking) mode = 'bike';
+  else if (insideBuilding) mode = 'inside';
+  else if (racketOn) mode = 'badminton';
+  else if (progress >= 0.80 && progress < 0.94) mode = 'fly';
 
-      const backpackOpacity = triWindow(progress, 0.125, 0.165, 0);
-      const racketOpacity = (progress >= 0.70 && progress <= 0.795) ? 1 : 0;
-      propBackpack.style.opacity = backpackOpacity;
-      propPaper.style.opacity = paperOpacity;
-      propRacket.style.opacity = racketOpacity;
+  if (mode === 'fall'){
+    const t = progress/0.034;
+    bodyY = lerp(10,0,Math.min(t*1.3,1));
+    rotX = lerp(0, Math.PI*3, t);
+  } else if (mode === 'crawl'){
+    const t = (progress-0.034)/0.011;
+    rotX = lerp(0, Math.PI*0.42, Math.min(t*3,1));
+    bodyY = 0.15;
+  } else if (mode === 'standup'){
+    const t = (progress-0.045)/0.025;
+    rotX = lerp(Math.PI*0.42, 0, Math.min(t*2,1));
+  } else if (mode === 'fly'){
+    const t = (progress-0.80)/0.14;
+    bodyY = 3.2 + Math.sin(t*10)*0.5;
+    rotX = -0.25 + Math.sin(t*10)*0.05;
+  }
 
-      // ---- character state machine ----
-      let scale = 1, rotate = 0, transY = 0, mode = 'walk';
-      charEl.style.left = '24%';
+  character.position.set(0, bodyY, charZ);
+  character.rotation.x = rotX;
+  character.scale.setScalar(scale);
 
-      if (progress < 0.045){
-        mode = (progress < 0.034) ? 'fall' : 'crawl';
-      } else if (progress < 0.07){
-        mode = 'standup';
-      } else if (biking){
-        mode = 'bike';
-      } else if (insideBuilding){
-        mode = 'inside';
-      } else if (racketOpacity > 0){
-        mode = 'badminton';
-      } else if (progress >= 0.80 && progress < 0.94){
-        mode = 'fly';
-      } else {
-        mode = 'walk';
-      }
+  const freq = (progress < 0.07) ? 70 : 46;
+  let legA = 0, armFA = 0, armBA = 0;
+  if (mode==='walk'||mode==='crawl'||mode==='standup'){
+    const amp = mode==='crawl' ? 0.55 : 0.42;
+    legA = Math.sin(progress*freq)*amp;
+    armFA = -legA*0.8; armBA = legA*0.8;
+  } else if (mode==='bike'){
+    legA = 0.5; armFA = -1.3; armBA = -1.2;
+    const wd = (progress*140)%(Math.PI*2);
+    wheelFront.rotation.x = wd; wheelBack.rotation.x = wd;
+  } else if (mode==='fly'){
+    legA = 0.3; armFA = -2.0; armBA = -1.9;
+  } else if (mode==='badminton'){
+    const t = (progress-0.70)/0.095;
+    armFA = -0.9 + Math.sin(t*26)*1.2; armBA = -0.2; legA = Math.sin(t*26)*0.15;
+  }
+  legR.rotation.x = legA; legL.rotation.x = (mode==='bike'||mode==='fly') ? legA : -legA;
+  armR.rotation.x = armFA; armL.rotation.x = armBA;
 
-      // growth curve (independent of mode)
-      if (progress < 0.034) scale = 0.42;
-      else if (progress < 0.07) scale = lerp(0.46, 0.6, (progress-0.034)/0.036);
-      else if (progress < 0.21) scale = lerp(0.6, 0.74, (progress-0.07)/0.14);
-      else if (progress < 0.43) scale = lerp(0.74, 0.84, (progress-0.21)/0.22);
-      else if (progress < 0.63) scale = lerp(0.84, 0.92, (progress-0.43)/0.20);
-      else scale = lerp(0.92, 1, Math.min((progress-0.63)/0.2, 1));
+  // position bike under character when biking
+  if (biking){
+    bike.position.set(character.position.x, character.position.y, character.position.z - 0.1*scale);
+    bike.scale.setScalar(scale);
+  }
 
-      if (mode === 'fall'){
-        const t = progress / 0.034;
-        transY = lerp(-440, 0, Math.min(t*1.3,1));
-        rotate = lerp(0, 540, t);
-      } else if (mode === 'crawl'){
-        const t = (progress-0.034)/0.011;
-        rotate = lerp(0,-78, Math.min(t*3,1));
-        transY = 8;
-      } else if (mode === 'standup'){
-        const t = (progress-0.045)/0.025;
-        rotate = lerp(-78,0, Math.min(t*2,1));
-      } else if (mode === 'fly'){
-        const t = (progress-0.80)/0.14;
-        transY = -60 - Math.sin(t*10)*14;
-        rotate = Math.sin(t*10)*4;
-      } else if (mode === 'inside'){
-        charEl.style.opacity = 0;
-      }
-      if (mode !== 'inside') charEl.style.opacity = 1;
+  // building positions are static in world space; nothing to update there
 
-      const freq = (progress < 0.07) ? 70 : 46;
-      let legA = 0, armFA = 0, armBA = 0;
+  // camera follow
+  if (gT < 1 && !reduce){
+    const globeCamPos = new THREE.Vector3(0, 2, -14);
+    const globeLookAt = new THREE.Vector3(0, 6, -40);
+    const normalCamPos = new THREE.Vector3(character.position.x + 3.2, character.position.y + 3.0, character.position.z - 6.5);
+    const normalLookAt = new THREE.Vector3(character.position.x, character.position.y + 1.6, character.position.z + 3);
+    const t = gT*gT*(3-2*gT);
+    camera.position.lerpVectors(globeCamPos, normalCamPos, t);
+    const look = new THREE.Vector3().lerpVectors(globeLookAt, normalLookAt, t);
+    camera.lookAt(look);
+    globe.visible = true;
+    globe.material.opacity = Math.max(0, 1 - Math.max(0,(gT-0.6))/0.4);
+  } else {
+    globe.visible = false;
+    let camOffsetX = 3.2, camOffsetY = 3.0, camOffsetZ = -6.5;
+    if (mode === 'fly'){ camOffsetY = 4.0; camOffsetZ = -9; }
+    camera.position.set(character.position.x + camOffsetX, character.position.y + camOffsetY, character.position.z + camOffsetZ);
+    camera.lookAt(character.position.x, character.position.y + 1.6, character.position.z + 3);
+  }
 
-      if (mode === 'walk' || mode === 'crawl' || mode === 'standup'){
-        const amp = mode === 'crawl' ? 26 : 22;
-        legA = Math.sin(progress * freq) * amp;
-        armFA = -legA * 0.8; armBA = legA * 0.8;
-      } else if (mode === 'bike'){
-        legA = 0; armFA = -78; armBA = -72;
-        const wheelDeg = (progress * 9000) % 360;
-        wheelFront.style.transform = `rotate(${wheelDeg}deg)`;
-        wheelBack.style.transform = `rotate(${wheelDeg}deg)`;
-        rotate = -6;
-      } else if (mode === 'fly'){
-        legA = 14; armFA = -110; armBA = -100;
-      } else if (mode === 'badminton'){
-        const t = (progress - 0.70) / 0.095;
-        armFA = -50 + Math.sin(t * 26) * 70;
-        armBA = -10; legA = Math.sin(t*26) * 8;
-      }
+  sun.target.position.copy(character.position);
+  sun.position.set(character.position.x + 10, character.position.y + 18, character.position.z + 8);
 
-      legFront.style.transform = `rotate(${legA}deg)`;
-      legBack.style.transform = `rotate(${mode==='bike'||mode==='fly'?legA:-legA}deg)`;
-      armFront.style.transform = `rotate(${armFA}deg)`;
-      armBack.style.transform = `rotate(${armBA}deg)`;
+  ground.position.z = charZ;
+  dashes.position.z = 0;
 
-      const bob = (mode === 'walk') ? Math.abs(Math.sin(progress * freq)) * 4 : 0;
-      charEl.style.transform = `translateY(${transY - bob}px) rotate(${rotate}deg) scale(${scale})`;
+  clouds.forEach((c,i) => {
+    c.position.z = ((i/clouds.length)*TOTAL_Z + progress*20) % TOTAL_Z + (charZ - TOTAL_Z/2);
+  });
 
-      if (biking){
-        bikeEl.style.transform = `scale(${scale})`;
-      }
-    }
+  jpFill.style.width = (progress*100) + '%';
+  jpPin.style.left = (progress*100) + '%';
+  hint.classList.toggle('hide', progress > 0.01);
 
-    function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(render); } }
-    window.addEventListener('scroll', onScroll, { passive:true });
-    window.addEventListener('resize', onScroll);
-    render();
-  })();
+  renderer.render(scene, camera);
+}
+
+// ---- globe (space intro) ----
+const globe = new THREE.Mesh(
+  new THREE.SphereGeometry(5, 24, 16),
+  new THREE.MeshStandardMaterial({ color: 0x1c5a8c, transparent:true, flatShading:true })
+);
+globe.position.set(0, 6, -40);
+scene.add(globe);
+for (let i=0;i<3;i++){
+  const land = new THREE.Mesh(new THREE.SphereGeometry(1.6+Math.random(), 8, 6), stdMat(0x3f8f5c));
+  land.position.set((Math.random()-0.5)*6, 6+(Math.random()-0.5)*4, -40+(Math.random()-0.5)*3);
+  land.scale.y = 0.6;
+  globe.add(land);
+}
+
+let currentProgress = 0;
+function computeProgress(){
+  const rect = scroller.getBoundingClientRect();
+  const total = rect.height - window.innerHeight;
+  let p = total > 0 ? (-rect.top)/total : 0;
+  return clamp01(p);
+}
+function onScroll(){
+  if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; currentProgress = computeProgress(); render(currentProgress); }); }
+}
+window.addEventListener('scroll', onScroll, { passive:true });
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  render(currentProgress);
+});
+render(0);
 </script>
 
 </body>
