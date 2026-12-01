@@ -149,29 +149,6 @@
   .mask-inner{display:block;transform:translateY(100%);transition:transform .7s cubic-bezier(.2,.8,.2,1);}
   .mask.in-view .mask-inner{transform:translateY(0);}
 
-  /* JOURNEY — PINNED SCROLL-SCRUBBED SEQUENCE */
-  #journey{padding:0 0 110px;}
-  #journey > .section-inner{padding:50px 6vw 0;box-sizing:border-box;border-bottom:none;}
-  .journey-scroller{position:relative;height:700vh;}
-  .journey-sticky{
-    position:sticky;top:0;height:100vh;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .journey-scene{
-    position:absolute;inset:0;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    padding:0 8vw;opacity:0;will-change:opacity,transform;
-  }
-  .journey-icon{font-size:clamp(64px,10vw,116px);margin-bottom:22px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));}
-  .journey-scene .jmeta{font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
-  .journey-scene h3{font-size:clamp(28px,6vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-0.02em;}
-  .journey-scene p{margin-top:16px;max-width:480px;color:var(--muted);font-size:15px;line-height:1.6;}
-  .journey-progress{position:absolute;left:0;right:0;bottom:48px;padding:0 8vw;}
-  .jp-track{position:relative;max-width:420px;margin:0 auto;height:2px;background:rgba(255,255,255,0.14);border-radius:2px;}
-  .jp-fill{position:absolute;top:0;left:0;height:100%;width:0%;background:var(--accent);border-radius:2px;}
-  .jp-pin{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:18px;filter:drop-shadow(0 0 8px rgba(201,255,77,.65));}
-  .jp-label{margin-top:16px;text-align:center;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
-  .jp-label b{color:var(--accent);}
 
   /* ITEM ROWS (gear lists) */
   .item-row{
@@ -374,10 +351,13 @@
 
 <div class="cursor-shuttle" id="cursorShuttle" aria-hidden="true">
   <svg viewBox="0 0 32 32" fill="none">
-    <path d="M16 3 C11 9 8.5 17 10.5 23.5 L16 21 Z" fill="#c9ff4d"/>
-    <path d="M16 3 C21 9 23.5 17 21.5 23.5 L16 21 Z" fill="#9fe62f"/>
-    <path d="M16 3 C13.5 10 13.5 17 16 21.5 Z" fill="#e6ffae"/>
-    <ellipse cx="16" cy="25.5" rx="4.4" ry="3.6" fill="#fdfdf8"/>
+    <path d="M9 21.5 L13.5 2.5 L15.5 3.2 L16.3 22.3 Z" fill="#f3f3ef"/>
+    <path d="M23 21.5 L18.5 2.5 L16.5 3.2 L15.7 22.3 Z" fill="#f3f3ef"/>
+    <path d="M12 22 L16 4 L17 4.2 L18 22.2 Z" fill="#dcdcd4" opacity="0.9"/>
+    <path d="M20 22 L16 4 L15 4.2 L14 22.2 Z" fill="#dcdcd4" opacity="0.9"/>
+    <path d="M16 5 L16 22.5" stroke="#c7c7bd" stroke-width="0.6"/>
+    <ellipse cx="16" cy="25.2" rx="5" ry="2.1" fill="#9fe62f"/>
+    <ellipse cx="16" cy="24.2" rx="5" ry="2.3" fill="#c9ff4d"/>
   </svg>
 </div>
 
@@ -393,7 +373,7 @@
   </div>
   <div class="nav-right">
     <div class="nav-links" id="navLinks">
-      <a href="#journey"><span class="nav-flip" data-text="My Journey">My Journey</span></a>
+      <a href="journey.html"><span class="nav-flip" data-text="My Journey">My Journey</span></a>
       <a href="#map"><span class="nav-flip" data-text="Map">Map</span></a>
       <a href="#log"><span class="nav-flip" data-text="Trip Log">Trip Log</span></a>
       <a href="#badminton"><span class="nav-flip" data-text="Badminton">Badminton</span></a>
@@ -426,75 +406,11 @@
 
 <main>
 
-  <section id="journey">
-    <div class="section-inner">
-      <div class="section-meta">
-        <span class="idx">/02</span>
-        <span class="label">Origin Story</span>
-        <span class="desc">From a village in India to Miami, one move at a time.</span>
-      </div>
-      <div class="mask"><span class="mask-inner section-title">My Journey</span></div>
-      <p class="section-sub" style="margin-bottom:0;">(Scroll slowly — this one plays like a reel.)</p>
-    </div>
-    <div class="journey-scroller" id="journeyScroller">
-      <div class="journey-sticky">
-        <div class="journey-scene">
-          <span class="journey-icon">👶</span>
-          <div class="jmeta">Born</div>
-          <h3>A Small Village, India</h3>
-          <p>Where the story begins.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">🎒</span>
-          <div class="jmeta">School</div>
-          <h3>Sri Balaji School</h3>
-          <p>Grew up here — books, bags, and bus rides every morning.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">📘</span>
-          <div class="jmeta">Intermediate</div>
-          <h3>Vijayawada</h3>
-          <p>Left home for the first time, for 11th &amp; 12th grade.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">🎓</span>
-          <div class="jmeta">Bachelor's</div>
-          <h3>Chennai</h3>
-          <p>Packed up again, this time for a Bachelor's degree.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">💼</span>
-          <div class="jmeta">Internship</div>
-          <h3>Hyderabad</h3>
-          <p>First real job, first city entirely on my own.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">✈️</span>
-          <div class="jmeta">Master's</div>
-          <h3>Miami, USA — FIU</h3>
-          <p>Flew across the world for a Master's at Florida International University.</p>
-        </div>
-        <div class="journey-scene">
-          <span class="journey-icon">🧭</span>
-          <div class="jmeta">Now</div>
-          <h3>Still Exploring</h3>
-          <p>Still moving, still logging it — which is exactly what the rest of this site is.</p>
-        </div>
-        <div class="journey-progress">
-          <div class="jp-track">
-            <div class="jp-fill" id="jpFill"></div>
-            <div class="jp-pin" id="jpPin">📍</div>
-          </div>
-          <div class="jp-label"><b id="jpStep">01</b> / 07 — <span id="jpName">BORN</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section id="map">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/03</span>
+        <span class="idx">/02</span>
         <span class="label">Travel</span>
         <span class="desc">Every state I've set foot in, one trip at a time.</span>
       </div>
@@ -568,7 +484,7 @@
   <section id="log">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/04</span>
+        <span class="idx">/03</span>
         <span class="label">Trip Log</span>
         <span class="desc">Pictures, highlights and map links from each visit.</span>
       </div>
@@ -580,7 +496,7 @@
   <section id="badminton">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/05</span>
+        <span class="idx">/04</span>
         <span class="label">Sport</span>
         <span class="desc">What's in the bag, court after court.</span>
       </div>
@@ -615,7 +531,7 @@
   <section id="desk">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/06</span>
+        <span class="idx">/05</span>
         <span class="label">Setup</span>
         <span class="desc">Where the work (and planning) happens.</span>
       </div>
@@ -646,7 +562,7 @@
   <section id="electronics">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/07</span>
+        <span class="idx">/06</span>
         <span class="label">Tech</span>
         <span class="desc">What travels in the bag every day.</span>
       </div>
@@ -677,7 +593,7 @@
   <section class="cta-section">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/08</span>
+        <span class="idx">/07</span>
         <span class="label">Say Hi</span>
         <span class="desc">Got a state I should hit next, or a setup tip I'm missing?</span>
       </div>
@@ -1007,57 +923,6 @@
     }
     requestAnimationFrame(tick);
   }
-
-  // MY JOURNEY — pinned, scroll-scrubbed sequence (like scrubbing a video)
-  (function(){
-    const scroller = document.getElementById('journeyScroller');
-    const scenes = Array.from(scroller.querySelectorAll('.journey-scene'));
-    const n = scenes.length;
-    const fill = document.getElementById('jpFill');
-    const pin = document.getElementById('jpPin');
-    const stepEl = document.getElementById('jpStep');
-    const nameEl = document.getElementById('jpName');
-    const names = scenes.map(s => s.querySelector('h3').textContent);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let ticking = false;
-    function render(){
-      ticking = false;
-      const rect = scroller.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      let progress = total > 0 ? (-rect.top) / total : 0;
-      progress = Math.min(Math.max(progress, 0), 1);
-
-      const scaled = progress * n;
-      const activeIndex = Math.min(Math.floor(scaled), n - 1);
-
-      scenes.forEach((scene, i) => {
-        const local = scaled - i;
-        let opacity, translate;
-        if (reduced) {
-          opacity = (i === activeIndex) ? 1 : 0;
-          translate = 0;
-        } else {
-          opacity = Math.max(0, 1 - Math.abs(local - 0.5));
-          translate = (0.5 - local) * 60;
-        }
-        scene.style.opacity = opacity;
-        scene.style.transform = 'translateY(' + translate + 'px)';
-        scene.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
-      });
-
-      fill.style.width = (progress * 100) + '%';
-      pin.style.left = (progress * 100) + '%';
-      stepEl.textContent = String(activeIndex + 1).padStart(2, '0');
-      nameEl.textContent = names[activeIndex];
-    }
-    function onScroll(){
-      if (!ticking) { ticking = true; requestAnimationFrame(render); }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    render();
-  })();
 
   const mapObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {

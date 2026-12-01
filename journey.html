@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Journey — Surya Epic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060607; --text:#f3f3ef; --muted:#8d9097;
+    --accent:#c9ff4d; --accent-ink:#0b0d06; --border:rgba(255,255,255,0.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Archivo',system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    padding:24px 6vw;pointer-events:none;
+  }
+  nav .brand, nav .back{pointer-events:auto;}
+  .brand{
+    font-weight:800;letter-spacing:0.5px;font-size:14px;text-transform:uppercase;color:#fff;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand .badge{
+    width:26px;height:26px;border:1.5px solid var(--text);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .brand .badge svg{width:13px;height:13px;color:var(--text);}
+  .brand span{color:var(--accent);}
+  .back{
+    font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:8px;transition:color .15s ease;
+  }
+  .back:hover{color:var(--accent);}
+
+  /* SCENE */
+  .jy-scroller{position:relative;height:900vh;}
+  .jy-sticky{position:sticky;top:0;height:100vh;overflow:hidden;}
+
+  .jy-sky{position:absolute;inset:0;transition:none;}
+  .jy-ground{position:absolute;left:0;right:0;bottom:0;height:16vh;min-height:110px;}
+  .jy-ground::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:rgba(255,255,255,0.18);
+  }
+
+  .jy-setpiece{
+    position:absolute;bottom:16vh;font-size:min(14vw,220px);
+    transform:translateY(10%);opacity:0;pointer-events:none;
+    filter:drop-shadow(0 20px 30px rgba(0,0,0,.4));
+    transition:opacity .4s linear;
+  }
+  .jy-cloud{position:absolute;font-size:min(7vw,90px);opacity:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));}
+
+  .jy-character{
+    position:absolute;left:28%;bottom:16vh;width:120px;height:170px;
+    transform-origin:50% 100%;
+  }
+  .jy-character svg{width:100%;height:100%;overflow:visible;}
+  .jy-leg, .jy-arm{transform-box:fill-box;}
+
+  .jy-label{
+    position:absolute;left:50%;top:14vh;transform:translateX(-50%);
+    text-align:center;opacity:0;transition:opacity .35s ease;
+    width:min(90vw,560px);pointer-events:none;
+  }
+  .jy-label.show{opacity:1;}
+  .jy-label .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  .jy-label .title{font-family:'Big Shoulders Display',sans-serif;font-size:clamp(34px,6vw,64px);font-weight:900;text-transform:uppercase;line-height:1;}
+  .jy-label .desc{margin-top:10px;font-size:14px;color:var(--muted);max-width:420px;margin-left:auto;margin-right:auto;}
+
+  .jy-progress{position:absolute;left:0;right:0;bottom:30px;padding:0 8vw;}
+  .jp-track{position:relative;max-width:420px;margin:0 auto;height:2px;background:rgba(255,255,255,0.14);border-radius:2px;}
+  .jp-fill{position:absolute;top:0;left:0;height:100%;width:0%;background:var(--accent);border-radius:2px;}
+  .jp-pin{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:16px;}
+  .jp-label{margin-top:14px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+  .jy-hint{
+    position:absolute;left:50%;bottom:90px;transform:translateX(-50%);
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+    opacity:1;transition:opacity .4s ease;
+  }
+  .jy-hint.hide{opacity:0;}
+
+  .jy-end{
+    position:relative;z-index:1;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:22px;padding:60px 6vw;
+  }
+  .jy-end h2{font-family:'Big Shoulders Display',sans-serif;font-size:clamp(40px,8vw,100px);font-weight:900;text-transform:uppercase;line-height:0.95;}
+  .jy-end h2 span{color:var(--accent);}
+  .jy-end p{max-width:480px;color:var(--muted);font-size:15px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 28px;border-radius:2px;font-weight:700;font-size:12.5px;
+    letter-spacing:0.5px;text-transform:uppercase;border:1px solid var(--text);
+    transition:transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+  .btn.primary:hover{transform:translateY(-2px);}
+
+  /* CUSTOM CURSOR */
+  html.has-custom-cursor, html.has-custom-cursor *{cursor:none !important;}
+  .cursor-shuttle{
+    position:fixed;top:0;left:0;width:30px;height:30px;
+    pointer-events:none;z-index:9998;opacity:0;transition:opacity .2s ease;will-change:transform;
+  }
+  .cursor-shuttle.active{opacity:1;}
+  .cursor-shuttle svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px rgba(201,255,77,.55));}
+
+  @media (max-width:760px){
+    .jy-character{left:16%;width:90px;height:128px;}
+    .jy-label{top:11vh;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-shuttle" id="cursorShuttle" aria-hidden="true">
+  <svg viewBox="0 0 32 32" fill="none">
+    <path d="M9 21.5 L13.5 2.5 L15.5 3.2 L16.3 22.3 Z" fill="#f3f3ef"/>
+    <path d="M23 21.5 L18.5 2.5 L16.5 3.2 L15.7 22.3 Z" fill="#f3f3ef"/>
+    <path d="M12 22 L16 4 L17 4.2 L18 22.2 Z" fill="#dcdcd4" opacity="0.9"/>
+    <path d="M20 22 L16 4 L15 4.2 L14 22.2 Z" fill="#dcdcd4" opacity="0.9"/>
+    <path d="M16 5 L16 22.5" stroke="#c7c7bd" stroke-width="0.6"/>
+    <ellipse cx="16" cy="25.2" rx="5" ry="2.1" fill="#9fe62f"/>
+    <ellipse cx="16" cy="24.2" rx="5" ry="2.3" fill="#c9ff4d"/>
+  </svg>
+</div>
+
+<nav>
+  <a class="brand" href="index.html">
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5Z" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    SURYA <span>EPIC</span>
+  </a>
+  <a class="back" href="index.html">&larr; Back home</a>
+</nav>
+
+<div class="jy-scroller" id="jyScroller">
+  <div class="jy-sticky">
+    <div class="jy-sky" id="jySky"></div>
+    <div class="jy-ground" id="jyGround"></div>
+
+    <span class="jy-cloud" id="cloud1" style="left:12%;top:18vh;">&#9729;&#65039;</span>
+    <span class="jy-cloud" id="cloud2" style="left:68%;top:10vh;">&#9729;&#65039;</span>
+    <span class="jy-cloud" id="cloud3" style="left:40%;top:24vh;">&#9729;&#65039;</span>
+
+    <span class="jy-setpiece" id="sp-school" style="left:60%;">&#127979;</span>
+    <span class="jy-setpiece" id="sp-vijay" style="left:60%;">&#128725;</span>
+    <span class="jy-setpiece" id="sp-chennai" style="left:60%;">&#127961;&#65039;</span>
+    <span class="jy-setpiece" id="sp-hyd" style="left:60%;">&#127970;</span>
+    <span class="jy-setpiece" id="sp-plane" style="left:62%;font-size:min(10vw,140px);">&#9992;&#65039;</span>
+    <span class="jy-setpiece" id="sp-flag" style="left:60%;">&#127937;</span>
+
+    <div class="jy-character" id="jyChar">
+      <svg viewBox="0 0 100 150">
+        <ellipse id="shadow" cx="50" cy="146" rx="26" ry="5" fill="#000" opacity="0.35"/>
+        <g id="charGroup">
+          <rect class="jy-leg" id="legBack" x="45" y="95" width="11" height="42" rx="5.5" style="fill:var(--leg-fill,#2b2b2b);transform-origin:50.5px 96px;"/>
+          <rect class="jy-arm" id="armBack" x="40" y="58" width="9" height="34" rx="4.5" style="fill:var(--skin-fill,#caa06f);transform-origin:50.5px 60px;"/>
+          <rect id="bag" x="62" y="56" width="16" height="26" rx="5" style="fill:var(--bag-fill,transparent);"/>
+          <rect id="torso" x="36" y="54" width="28" height="44" rx="12" style="fill:var(--torso-fill,#3a4a63);"/>
+          <circle id="head" cx="50" cy="34" r="17" style="fill:var(--skin-fill,#caa06f);"/>
+          <path id="hair" d="M35 30 Q50 10 65 30 Q65 20 50 18 Q35 20 35 30Z" fill="#1c1410"/>
+          <rect class="jy-arm" id="armFront" x="51" y="58" width="9" height="34" rx="4.5" style="fill:var(--skin-fill,#caa06f);transform-origin:55.5px 60px;"/>
+          <rect class="jy-leg" id="legFront" x="44" y="95" width="11" height="42" rx="5.5" style="fill:var(--leg-fill2,#1f1f1f);transform-origin:49.5px 96px;"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="jy-label" id="jyLabel">
+      <div class="eyebrow" id="jyEyebrow">Born</div>
+      <div class="title" id="jyTitle">A Small Village, India</div>
+      <div class="desc" id="jyDesc">Where the story begins.</div>
+    </div>
+
+    <div class="jy-hint" id="jyHint">(Scroll to begin the journey)</div>
+
+    <div class="jy-progress">
+      <div class="jp-track">
+        <div class="jp-fill" id="jpFill"></div>
+        <div class="jp-pin" id="jpPin">&#128313;</div>
+      </div>
+      <div class="jp-label"><b id="jpStep">01</b> / 07 &mdash; <span id="jpName">BORN</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="jy-end">
+  <h2>Still <span>Exploring</span></h2>
+  <p>That's the story so far — a village, three cities, two degrees and one long flight. The rest of this site is what happens next.</p>
+  <a class="btn primary" href="index.html#map">See Where I've Been &rarr;</a>
+</div>
+
+<script>
+  // CUSTOM CURSOR
+  (function(){
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('has-custom-cursor');
+    const el = document.getElementById('cursorShuttle');
+    let mx = innerWidth/2, my = innerHeight/2, cx = mx, cy = my;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; el.classList.add('active'); });
+    document.addEventListener('mouseleave', () => el.classList.remove('active'));
+    document.addEventListener('mouseenter', () => el.classList.add('active'));
+    function loop(){
+      const px = cx, py = cy;
+      cx += (mx - cx) * 0.25; cy += (my - cy) * 0.25;
+      const vx = cx - px, vy = cy - py;
+      const angle = (Math.hypot(vx, vy) > 0.15) ? Math.atan2(vy, vx) * 180 / Math.PI + 90 : 0;
+      el.style.transform = `translate(${cx - 15}px, ${cy - 15}px) rotate(${angle}deg)`;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  // JOURNEY SCENE
+  (function(){
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scroller = document.getElementById('jyScroller');
+    const sky = document.getElementById('jySky');
+    const ground = document.getElementById('jyGround');
+    const charEl = document.getElementById('jyChar');
+    const legFront = document.getElementById('legFront');
+    const legBack = document.getElementById('legBack');
+    const armFront = document.getElementById('armFront');
+    const armBack = document.getElementById('armBack');
+    const hint = document.getElementById('jyHint');
+    const label = document.getElementById('jyLabel');
+    const eyebrow = document.getElementById('jyEyebrow');
+    const title = document.getElementById('jyTitle');
+    const desc = document.getElementById('jyDesc');
+    const jpFill = document.getElementById('jpFill');
+    const jpPin = document.getElementById('jpPin');
+    const jpStep = document.getElementById('jpStep');
+    const jpName = document.getElementById('jpName');
+    const clouds = [document.getElementById('cloud1'), document.getElementById('cloud2'), document.getElementById('cloud3')];
+    const setpieces = {
+      school: document.getElementById('sp-school'),
+      vijay: document.getElementById('sp-vijay'),
+      chennai: document.getElementById('sp-chennai'),
+      hyd: document.getElementById('sp-hyd'),
+      plane: document.getElementById('sp-plane'),
+      flag: document.getElementById('sp-flag')
+    };
+
+    // Zones: [start, peak, end] of the progress range (0..1) each milestone label/setpiece owns
+    const zones = [
+      { key:'born', from:0.00, to:0.10, eyebrow:'Born', title:'A Small Village, India', desc:'Where the story begins.', sky:['#2a1f3d','#c97a4a'], ground:'#3a5a2e' },
+      { key:'school', from:0.14, to:0.33, eyebrow:'School', title:'Sri Balaji School', desc:'Grew up here — books, bags, and bus rides every morning.', sky:['#5aa7d6','#cfe9f7'], ground:'#6b8f52', set:'school' },
+      { key:'vijay', from:0.33, to:0.48, eyebrow:'Intermediate', title:'Vijayawada', desc:"Left home for the first time, for 11th & 12th grade.", sky:['#e2a24a','#f6d98a'], ground:'#9c8a5e', set:'vijay' },
+      { key:'chennai', from:0.48, to:0.63, eyebrow:"Bachelor's", title:'Chennai', desc:'Packed up again, this time for a Bachelor\'s degree.', sky:['#2f5d7a','#7fb8c9'], ground:'#5a5f66', set:'chennai' },
+      { key:'hyd', from:0.63, to:0.76, eyebrow:'Internship', title:'Hyderabad', desc:'First real job, first city entirely on my own.', sky:['#3a3a5c','#8c7aa8'], ground:'#4e4e58', set:'hyd' },
+      { key:'flight', from:0.76, to:0.93, eyebrow:"Master's", title:'Miami, USA — FIU', desc:'Flew across the world for a Master\'s at Florida International University.', sky:['#0d2b4a','#4a90c9'], ground:'#2c4a63', set:'plane' },
+      { key:'now', from:0.93, to:1.00, eyebrow:'Now', title:'Still Exploring', desc:'Still moving, still logging it.', sky:['#15210f','#3c5c2a'], ground:'#3a5a2e', set:'flag' }
+    ];
+    const names = zones.map(z => z.title);
+
+    function lerp(a,b,t){ return a + (b-a)*t; }
+    function hexToRgb(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+    function rgbLerp(c1,c2,t){
+      const a=hexToRgb(c1), b=hexToRgb(c2);
+      return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+    }
+
+    let ticking = false;
+    let activeZoneKey = null;
+
+    function findZoneAt(p){
+      for (const z of zones){ if (p >= z.from && p <= z.to) return z; }
+      if (p < zones[0].from) return zones[0];
+      return zones[zones.length-1];
+    }
+    function zoneIndexAt(p){
+      let idx = 0;
+      for (let i=0;i<zones.length;i++){ if (p >= zones[i].from) idx = i; }
+      return idx;
+    }
+
+    function render(){
+      ticking = false;
+      const rect = scroller.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      let progress = total > 0 ? (-rect.top) / total : 0;
+      progress = Math.min(Math.max(progress, 0), 1);
+
+      hint.classList.toggle('hide', progress > 0.015);
+
+      const zIdx = zoneIndexAt(progress);
+      const z = zones[zIdx];
+      const zNext = zones[Math.min(zIdx+1, zones.length-1)];
+      const span = Math.max(zNext.from - z.from, 0.001);
+      const localT = Math.min(Math.max((progress - z.from) / (zNext.from - z.from || 1), 0), 1);
+
+      // sky + ground color blend toward next zone as we approach its start
+      const blendStart = zNext.from - (zNext.from - z.from) * 0.25;
+      const blendT = progress > blendStart ? Math.min((progress - blendStart) / ((zNext.from - blendStart) || 1), 1) : 0;
+      const skyTop = rgbLerp(z.sky[0], zNext.sky[0], blendT);
+      const skyBot = rgbLerp(z.sky[1], zNext.sky[1], blendT);
+      sky.style.background = `linear-gradient(180deg, ${skyTop} 0%, ${skyBot} 100%)`;
+      ground.style.background = rgbLerp(z.ground, zNext.ground, blendT);
+
+      // label crossfade based on nearness to this zone's peak window
+      zones.forEach((zz) => {
+        const mid = (zz.from + zz.to) / 2;
+        const half = Math.max((zz.to - zz.from) / 2, 0.02);
+        const show = progress >= zz.from - 0.01 && progress <= zz.to + 0.01;
+        if (show && activeZoneKey !== zz.key){
+          activeZoneKey = zz.key;
+          eyebrow.textContent = zz.eyebrow;
+          title.textContent = zz.title;
+          desc.textContent = zz.desc;
+          label.classList.add('show');
+        }
+      });
+      if (progress < zones[0].from - 0.01 || progress > zones[zones.length-1].to) label.classList.remove('show');
+
+      // set-piece visibility (fade in/out around each zone's own window), gentle parallax drift
+      Object.keys(setpieces).forEach(k => {
+        const owner = zones.find(zz => zz.set === k);
+        if (!owner) return;
+        const el = setpieces[k];
+        const mid = (owner.from + owner.to) / 2;
+        const win = Math.max((owner.to - owner.from) / 2 + 0.05, 0.05);
+        const d = Math.abs(progress - mid);
+        const op = Math.max(0, 1 - d / win);
+        el.style.opacity = op;
+        const drift = (progress - mid) * -120;
+        el.style.transform = `translateX(${drift}px) translateY(${(1-op)*8}%)`;
+      });
+
+      // clouds drift continuously the whole way, looping
+      clouds.forEach((c, i) => {
+        const speed = 220 + i * 60;
+        const offset = ((progress * speed) + i * 300) % 1400;
+        c.style.transform = `translateX(${-offset}px)`;
+        c.style.opacity = (progress > 0.9) ? Math.max(0, 1 - (progress-0.9)/0.1) : 0.85;
+      });
+
+      // progress bar + step label
+      jpFill.style.width = (progress * 100) + '%';
+      jpPin.style.left = (progress * 100) + '%';
+      jpStep.textContent = String(zIdx + 1).padStart(2, '0');
+      jpName.textContent = names[zIdx].toUpperCase();
+
+      if (reduce){
+        charEl.style.transform = 'translate(0,0) rotate(0deg) scale(1)';
+        requestAnimationFrame(() => {});
+        return;
+      }
+
+      // ---- character state machine ----
+      let scale = 1, rotate = 0, transY = 0, legFillVar = '#2b2b2b', legFillVar2 = '#1f1f1f', torsoFill = '#3a4a63', bagFill = 'transparent', armReveal = 1;
+
+      if (progress < 0.035){
+        // falling + landing
+        const t = progress / 0.035;
+        scale = 0.45;
+        transY = lerp(-420, 0, Math.min(t*1.3, 1));
+        rotate = lerp(0, 540, t);
+        torsoFill = '#caa06f';
+      } else if (progress < 0.09){
+        // crawling
+        const t = (progress - 0.035) / 0.055;
+        scale = 0.5;
+        rotate = lerp(0, -78, Math.min(t*3, 1));
+        transY = 8;
+        torsoFill = '#caa06f';
+      } else if (progress < 0.14){
+        // standing up, toddler walk begins
+        const t = (progress - 0.09) / 0.05;
+        scale = lerp(0.55, 0.68, t);
+        rotate = lerp(-78, 0, Math.min(t*2, 1));
+        torsoFill = '#8a6fae';
+      } else if (progress < 0.33){
+        scale = lerp(0.68, 0.8, (progress-0.14)/0.19);
+        torsoFill = '#c0392b'; bagFill = '#5b2b22';
+      } else if (progress < 0.48){
+        scale = lerp(0.8, 0.86, (progress-0.33)/0.15);
+        torsoFill = '#3d6b8a'; bagFill = 'transparent';
+      } else if (progress < 0.63){
+        scale = lerp(0.86, 0.94, (progress-0.48)/0.15);
+        torsoFill = '#3a4a63'; bagFill = '#2c2c2c';
+      } else if (progress < 0.76){
+        scale = lerp(0.94, 1, (progress-0.63)/0.13);
+        torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
+      } else if (progress < 0.93){
+        scale = 1;
+        torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
+        const t = (progress - 0.76) / 0.17;
+        if (t > 0.55){
+          const tt = (t - 0.55) / 0.45;
+          transY = lerp(0, -340, tt);
+          const driftX = lerp(0, 520, tt);
+          charEl.style.left = `calc(28% + ${driftX}px)`;
+          scale = lerp(1, 0.55, tt);
+          rotate = lerp(0, -18, tt);
+        } else {
+          charEl.style.left = '28%';
+        }
+      } else {
+        charEl.style.left = '28%';
+        scale = 1; torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
+      }
+
+      document.getElementById('torso').style.setProperty('--torso-fill', torsoFill);
+      document.getElementById('bag').style.setProperty('--bag-fill', bagFill);
+
+      // walk-cycle limb swing — continuous function of progress (reverses naturally on scroll-up)
+      const freq = (progress < 0.14) ? 70 : 46;
+      const amp = (progress < 0.035) ? 0 : (progress < 0.09 ? 26 : 22);
+      const legA = Math.sin(progress * freq) * amp;
+      legFront.style.transform = `rotate(${legA}deg)`;
+      legBack.style.transform = `rotate(${-legA}deg)`;
+      armFront.style.transform = `rotate(${-legA*0.8}deg)`;
+      armBack.style.transform = `rotate(${legA*0.8}deg)`;
+
+      const bob = Math.abs(Math.sin(progress * freq)) * 4;
+      charEl.style.transform = `translateY(${transY - bob}px) rotate(${rotate}deg) scale(${scale})`;
+    }
+
+    function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(render); } }
+    window.addEventListener('scroll', onScroll, { passive:true });
+    window.addEventListener('resize', onScroll);
+    render();
+  })();
+</script>
+
+</body>
+</html>
