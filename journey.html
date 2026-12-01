@@ -67,7 +67,7 @@
     transform-origin:50% 100%;
   }
   .jy-character svg{width:100%;height:100%;overflow:visible;}
-  .jy-leg, .jy-arm{transform-box:fill-box;}
+  .jy-leg, .jy-arm{transform-box:view-box;}
 
   .jy-label{
     position:absolute;left:50%;top:14vh;transform:translateX(-50%);
@@ -174,14 +174,33 @@
       <svg viewBox="0 0 100 150">
         <ellipse id="shadow" cx="50" cy="146" rx="26" ry="5" fill="#000" opacity="0.35"/>
         <g id="charGroup">
-          <rect class="jy-leg" id="legBack" x="45" y="95" width="11" height="42" rx="5.5" style="fill:var(--leg-fill,#2b2b2b);transform-origin:50.5px 96px;"/>
-          <rect class="jy-arm" id="armBack" x="40" y="58" width="9" height="34" rx="4.5" style="fill:var(--skin-fill,#caa06f);transform-origin:50.5px 60px;"/>
-          <rect id="bag" x="62" y="56" width="16" height="26" rx="5" style="fill:var(--bag-fill,transparent);"/>
-          <rect id="torso" x="36" y="54" width="28" height="44" rx="12" style="fill:var(--torso-fill,#3a4a63);"/>
-          <circle id="head" cx="50" cy="34" r="17" style="fill:var(--skin-fill,#caa06f);"/>
-          <path id="hair" d="M35 30 Q50 10 65 30 Q65 20 50 18 Q35 20 35 30Z" fill="#1c1410"/>
-          <rect class="jy-arm" id="armFront" x="51" y="58" width="9" height="34" rx="4.5" style="fill:var(--skin-fill,#caa06f);transform-origin:55.5px 60px;"/>
-          <rect class="jy-leg" id="legFront" x="44" y="95" width="11" height="42" rx="5.5" style="fill:var(--leg-fill2,#1f1f1f);transform-origin:49.5px 96px;"/>
+          <g class="jy-leg" id="legBack" style="transform-origin:50px 100px;">
+            <rect x="45" y="99" width="10" height="32" rx="5" fill="#e3a65c"/>
+            <rect x="42" y="128" width="16" height="6" rx="2.5" fill="#7a4e2d"/>
+          </g>
+          <g class="jy-arm" id="armBack" style="transform-origin:50px 64px;">
+            <rect x="41" y="63" width="9" height="28" rx="4.5" fill="#e3a65c"/>
+          </g>
+          <path d="M36 56 Q50 48 64 56 L64 88 Q50 95 36 88 Z" fill="#b5241b"/>
+          <path d="M46 56 L54 56 L52.5 86 L47.5 86 Z" fill="#e3a65c"/>
+          <rect x="38" y="84" width="24" height="16" rx="6" fill="#1e3a6e"/>
+          <g class="jy-arm" id="armFront" style="transform-origin:50px 64px;">
+            <rect x="50" y="63" width="9" height="28" rx="4.5" fill="#e3a65c"/>
+          </g>
+          <g class="jy-leg" id="legFront" style="transform-origin:50px 100px;">
+            <rect x="45" y="99" width="10" height="32" rx="5" fill="#e3a65c"/>
+            <rect x="42" y="128" width="16" height="6" rx="2.5" fill="#8a5c36"/>
+          </g>
+          <rect x="45" y="46" width="10" height="12" fill="#e3a65c"/>
+          <circle id="head" cx="50" cy="32" r="21" fill="#e3a65c"/>
+          <path d="M27 28 Q29 8 50 8 Q71 8 73 28 Q67 17 50 17 Q33 17 27 28Z" fill="#141010"/>
+          <circle cx="42" cy="34" r="2.5" fill="#1c140f"/>
+          <circle cx="58" cy="34" r="2.5" fill="#1c140f"/>
+          <path d="M40 43 Q50 49 60 43" stroke="#7a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M34 39 L38 43" stroke="#9c4a2a" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="50" cy="13" rx="29" ry="6.5" fill="#e3c468"/>
+          <path d="M35 13 Q35 1 50 1 Q65 1 65 13 Z" fill="#edd27e"/>
+          <rect x="35" y="10.5" width="30" height="4" fill="#8a3b2b"/>
         </g>
       </svg>
     </div>
@@ -367,8 +386,9 @@
         return;
       }
 
-      // ---- character state machine ----
-      let scale = 1, rotate = 0, transY = 0, legFillVar = '#2b2b2b', legFillVar2 = '#1f1f1f', torsoFill = '#3a4a63', bagFill = 'transparent', armReveal = 1;
+      // ---- character state machine (same straw-hat look throughout, just grows up) ----
+      let scale = 1, rotate = 0, transY = 0, flying = false;
+      charEl.style.left = '28%';
 
       if (progress < 0.035){
         // falling + landing
@@ -376,64 +396,54 @@
         scale = 0.45;
         transY = lerp(-420, 0, Math.min(t*1.3, 1));
         rotate = lerp(0, 540, t);
-        torsoFill = '#caa06f';
       } else if (progress < 0.09){
         // crawling
         const t = (progress - 0.035) / 0.055;
         scale = 0.5;
         rotate = lerp(0, -78, Math.min(t*3, 1));
         transY = 8;
-        torsoFill = '#caa06f';
       } else if (progress < 0.14){
         // standing up, toddler walk begins
         const t = (progress - 0.09) / 0.05;
         scale = lerp(0.55, 0.68, t);
         rotate = lerp(-78, 0, Math.min(t*2, 1));
-        torsoFill = '#8a6fae';
       } else if (progress < 0.33){
         scale = lerp(0.68, 0.8, (progress-0.14)/0.19);
-        torsoFill = '#c0392b'; bagFill = '#5b2b22';
       } else if (progress < 0.48){
         scale = lerp(0.8, 0.86, (progress-0.33)/0.15);
-        torsoFill = '#3d6b8a'; bagFill = 'transparent';
       } else if (progress < 0.63){
         scale = lerp(0.86, 0.94, (progress-0.48)/0.15);
-        torsoFill = '#3a4a63'; bagFill = '#2c2c2c';
       } else if (progress < 0.76){
         scale = lerp(0.94, 1, (progress-0.63)/0.13);
-        torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
       } else if (progress < 0.93){
+        // flying across to Miami, arms out, gentle soar
+        flying = true;
         scale = 1;
-        torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
         const t = (progress - 0.76) / 0.17;
-        if (t > 0.55){
-          const tt = (t - 0.55) / 0.45;
-          transY = lerp(0, -340, tt);
-          const driftX = lerp(0, 520, tt);
-          charEl.style.left = `calc(28% + ${driftX}px)`;
-          scale = lerp(1, 0.55, tt);
-          rotate = lerp(0, -18, tt);
-        } else {
-          charEl.style.left = '28%';
-        }
+        transY = -60 - Math.sin(t * 10) * 14;
+        rotate = Math.sin(t * 10) * 4;
       } else {
-        charEl.style.left = '28%';
-        scale = 1; torsoFill = '#2e3b4e'; bagFill = '#1e1e1e';
+        scale = 1;
       }
-
-      document.getElementById('torso').style.setProperty('--torso-fill', torsoFill);
-      document.getElementById('bag').style.setProperty('--bag-fill', bagFill);
 
       // walk-cycle limb swing — continuous function of progress (reverses naturally on scroll-up)
       const freq = (progress < 0.14) ? 70 : 46;
       const amp = (progress < 0.035) ? 0 : (progress < 0.09 ? 26 : 22);
       const legA = Math.sin(progress * freq) * amp;
-      legFront.style.transform = `rotate(${legA}deg)`;
-      legBack.style.transform = `rotate(${-legA}deg)`;
-      armFront.style.transform = `rotate(${-legA*0.8}deg)`;
-      armBack.style.transform = `rotate(${legA*0.8}deg)`;
 
-      const bob = Math.abs(Math.sin(progress * freq)) * 4;
+      if (flying){
+        legFront.style.transform = 'rotate(14deg)';
+        legBack.style.transform = 'rotate(14deg)';
+        armFront.style.transform = 'rotate(-110deg)';
+        armBack.style.transform = 'rotate(-100deg)';
+      } else {
+        legFront.style.transform = `rotate(${legA}deg)`;
+        legBack.style.transform = `rotate(${-legA}deg)`;
+        armFront.style.transform = `rotate(${-legA*0.8}deg)`;
+        armBack.style.transform = `rotate(${legA*0.8}deg)`;
+      }
+
+      const bob = flying ? 0 : Math.abs(Math.sin(progress * freq)) * 4;
       charEl.style.transform = `translateY(${transY - bob}px) rotate(${rotate}deg) scale(${scale})`;
     }
 
