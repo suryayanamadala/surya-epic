@@ -93,14 +93,38 @@
   }
   .hero-meta .line{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;line-height:1.5;}
 
+  .hero-main{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap;margin:40px 0;}
   h1.headline{
-    position:relative;z-index:1;
-    font-size:clamp(58px,13vw,220px);
+    font-size:clamp(50px,11vw,190px);
     font-weight:900;letter-spacing:-0.03em;line-height:0.88;
     text-transform:uppercase;color:#fff;
-    margin:40px 0;
+    flex:1 1 380px;margin:0;
   }
   h1.headline .epic{color:var(--accent);}
+  @supports ((background-clip:text) or (-webkit-background-clip:text)){
+    h1.headline{
+      background-image:radial-gradient(#fff 1.3px, transparent 1.6px);
+      background-size:6px 6px;
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    h1.headline .epic{
+      background-image:radial-gradient(var(--accent) 1.3px, transparent 1.6px);
+      background-size:6px 6px;
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+  }
+  .hero-photo{
+    flex:0 0 auto;width:min(320px,32vw);aspect-ratio:3/4;position:relative;
+    border-radius:3px;overflow:hidden;
+  }
+  .hero-photo img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    filter:grayscale(1) contrast(1.1) brightness(0.92);
+  }
+  .hero-photo::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg, transparent 55%, var(--bg) 100%);
+  }
 
   .hero-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
   .scroll-hint{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
@@ -288,6 +312,14 @@
 
   /* CLOSING CTA */
   .cta-section .section-title{max-width:700px;}
+
+  .section-photo{width:100%;border-radius:3px;overflow:hidden;position:relative;margin-bottom:40px;}
+  .section-photo img{width:100%;height:auto;max-height:440px;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05);}
+  .section-photo .cap{
+    position:absolute;left:16px;bottom:14px;z-index:1;
+    font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;
+    background:rgba(0,0,0,0.55);padding:6px 10px;border-radius:2px;
+  }
   .cta-links{display:flex;gap:14px;flex-wrap:wrap;}
 
   /* FOOTER */
@@ -380,7 +412,12 @@
     </div>
   </div>
 
-  <h1 class="headline">SURYA<br><span class="epic">EPIC</span></h1>
+  <div class="hero-main">
+    <h1 class="headline">SURYA<br><span class="epic">EPIC</span></h1>
+    <div class="hero-photo">
+      <img src="images/surya-portrait.jpg" alt="Surya">
+    </div>
+  </div>
 
   <div class="hero-bottom">
     <span class="scroll-hint">(Scroll)</span>
@@ -553,6 +590,10 @@
         <span class="desc">What's in the bag, court after court.</span>
       </div>
       <div class="mask"><span class="mask-inner section-title">Badminton Gear</span></div>
+      <div class="section-photo">
+        <img src="images/surya-badminton.jpg" alt="Surya playing badminton">
+        <span class="cap">On court</span>
+      </div>
       <div class="item-row">
         <div class="item-row-left"><span class="num">01</span><h3>Racket</h3></div>
         <p class="item-row-desc">Add the racket you play with and why you like it.</p>
@@ -646,6 +687,10 @@
         <span class="desc">Got a state I should hit next, or a setup tip I'm missing?</span>
       </div>
       <div class="mask"><span class="mask-inner section-title">More Trips, More Gear, More Stories Coming</span></div>
+      <div class="section-photo">
+        <img src="images/surya-skydive.jpg" alt="Surya skydiving">
+        <span class="cap">Always up for it</span>
+      </div>
       <div class="cta-links">
         <a class="btn primary" href="#" target="_blank" rel="noopener" id="igLink3">Say Hi on Instagram</a>
         <a class="btn outline" href="#map">See the Map Again</a>
