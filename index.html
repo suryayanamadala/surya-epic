@@ -145,6 +145,37 @@
   .mask-inner{display:block;transform:translateY(100%);transition:transform .7s cubic-bezier(.2,.8,.2,1);}
   .mask.in-view .mask-inner{transform:translateY(0);}
 
+  /* JOURNEY TIMELINE */
+  .timeline{position:relative;padding-left:56px;}
+  .timeline-line{
+    position:absolute;left:19px;top:6px;bottom:6px;width:2px;
+    background:rgba(255,255,255,0.12);
+  }
+  .timeline-fill{
+    position:absolute;left:19px;top:6px;width:2px;height:0%;
+    background:var(--accent);box-shadow:0 0 8px rgba(201,255,77,0.6);
+    transition:height .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .tl-item{position:relative;padding-bottom:56px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{
+    position:absolute;left:-56px;top:2px;width:22px;height:22px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-size:11px;
+    transform:scale(0.8);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1), border-color .4s ease, box-shadow .4s ease;
+    z-index:1;
+  }
+  .tl-item.active .tl-dot{
+    border-color:var(--accent);transform:scale(1);
+    box-shadow:0 0 14px rgba(201,255,77,0.55);
+  }
+  .tl-content{opacity:0;transform:translateX(18px);transition:opacity .6s ease, transform .6s ease;}
+  .tl-item.active .tl-content{opacity:1;transform:translateX(0);}
+  .tl-meta{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .tl-content h3{font-size:clamp(19px,2.4vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;margin-bottom:8px;}
+  .tl-content p{font-size:14px;color:var(--muted);max-width:480px;line-height:1.6;}
+
   /* ITEM ROWS (gear lists) */
   .item-row{
     display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
@@ -327,6 +358,7 @@
     SURYA <span>EPIC</span>
   </div>
   <div class="nav-links" id="navLinks">
+    <a href="#journey">My Journey</a>
     <a href="#map">Map</a>
     <a href="#log">Trip Log</a>
     <a href="#badminton">Badminton</a>
@@ -368,10 +400,81 @@
 
 <main>
 
-  <section id="map">
+  <section id="journey">
     <div class="section-inner">
       <div class="section-meta">
         <span class="idx">/02</span>
+        <span class="label">Origin Story</span>
+        <span class="desc">From a village in India to Miami, one move at a time.</span>
+      </div>
+      <div class="mask"><span class="mask-inner section-title">My Journey</span></div>
+      <div class="timeline" id="timeline">
+        <div class="timeline-line"></div>
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="tl-item" data-step="0">
+          <div class="tl-dot">👶</div>
+          <div class="tl-content">
+            <div class="tl-meta">Born</div>
+            <h3>A Small Village, India</h3>
+            <p>Where the story begins.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="1">
+          <div class="tl-dot">🎒</div>
+          <div class="tl-content">
+            <div class="tl-meta">School</div>
+            <h3>Sri Balaji School</h3>
+            <p>Grew up here — books, bags, and bus rides every morning.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="2">
+          <div class="tl-dot">📘</div>
+          <div class="tl-content">
+            <div class="tl-meta">Intermediate</div>
+            <h3>Vijayawada</h3>
+            <p>Left home for the first time for 11th &amp; 12th grade.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="3">
+          <div class="tl-dot">🎓</div>
+          <div class="tl-content">
+            <div class="tl-meta">Bachelor's</div>
+            <h3>Chennai</h3>
+            <p>Packed up again, this time for a Bachelor's degree.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="4">
+          <div class="tl-dot">💼</div>
+          <div class="tl-content">
+            <div class="tl-meta">Internship</div>
+            <h3>Hyderabad</h3>
+            <p>First real job, first city entirely on my own.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="5">
+          <div class="tl-dot">✈️</div>
+          <div class="tl-content">
+            <div class="tl-meta">Master's</div>
+            <h3>Miami, USA — FIU</h3>
+            <p>Flew across the world for a Master's at Florida International University.</p>
+          </div>
+        </div>
+        <div class="tl-item" data-step="6">
+          <div class="tl-dot">🧭</div>
+          <div class="tl-content">
+            <div class="tl-meta">Now</div>
+            <h3>Still Exploring</h3>
+            <p>Still moving, still logging it — which is exactly what the rest of this site is.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="section-inner">
+      <div class="section-meta">
+        <span class="idx">/03</span>
         <span class="label">Travel</span>
         <span class="desc">Every state I've set foot in, one trip at a time.</span>
       </div>
@@ -445,7 +548,7 @@
   <section id="log">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/03</span>
+        <span class="idx">/04</span>
         <span class="label">Trip Log</span>
         <span class="desc">Pictures, highlights and map links from each visit.</span>
       </div>
@@ -457,7 +560,7 @@
   <section id="badminton">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/04</span>
+        <span class="idx">/05</span>
         <span class="label">Sport</span>
         <span class="desc">What's in the bag, court after court.</span>
       </div>
@@ -488,7 +591,7 @@
   <section id="desk">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/05</span>
+        <span class="idx">/06</span>
         <span class="label">Setup</span>
         <span class="desc">Where the work (and planning) happens.</span>
       </div>
@@ -519,7 +622,7 @@
   <section id="electronics">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/06</span>
+        <span class="idx">/07</span>
         <span class="label">Tech</span>
         <span class="desc">What travels in the bag every day.</span>
       </div>
@@ -550,7 +653,7 @@
   <section class="cta-section">
     <div class="section-inner">
       <div class="section-meta">
-        <span class="idx">/07</span>
+        <span class="idx">/08</span>
         <span class="label">Say Hi</span>
         <span class="desc">Got a state I should hit next, or a setup tip I'm missing?</span>
       </div>
@@ -757,6 +860,25 @@
     }
     requestAnimationFrame(tick);
   }
+
+  const tlItems = document.querySelectorAll('.tl-item');
+  const timelineFill = document.getElementById('timelineFill');
+  let highestActiveStep = -1;
+  const tlObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        const step = Number(entry.target.getAttribute('data-step'));
+        if (step > highestActiveStep) {
+          highestActiveStep = step;
+          const pct = (highestActiveStep / (tlItems.length - 1)) * 100;
+          timelineFill.style.height = pct + '%';
+        }
+        tlObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  tlItems.forEach(el => tlObserver.observe(el));
 
   const mapObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
