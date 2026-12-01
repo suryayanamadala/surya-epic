@@ -139,42 +139,36 @@
     font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-0.01em;line-height:1.08;
     text-transform:uppercase;margin-bottom:44px;max-width:900px;
   }
+  .section-sub{font-size:13px;font-weight:600;letter-spacing:0.3px;color:var(--muted);text-transform:uppercase;}
 
   /* MASK REVEAL */
   .mask{overflow:hidden;display:block;}
   .mask-inner{display:block;transform:translateY(100%);transition:transform .7s cubic-bezier(.2,.8,.2,1);}
   .mask.in-view .mask-inner{transform:translateY(0);}
 
-  /* JOURNEY TIMELINE */
-  .timeline{position:relative;padding-left:56px;}
-  .timeline-line{
-    position:absolute;left:19px;top:6px;bottom:6px;width:2px;
-    background:rgba(255,255,255,0.12);
+  /* JOURNEY — PINNED SCROLL-SCRUBBED SEQUENCE */
+  #journey{padding:0 0 110px;}
+  #journey > .section-inner{padding:50px 6vw 0;box-sizing:border-box;border-bottom:none;}
+  .journey-scroller{position:relative;height:700vh;}
+  .journey-sticky{
+    position:sticky;top:0;height:100vh;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
   }
-  .timeline-fill{
-    position:absolute;left:19px;top:6px;width:2px;height:0%;
-    background:var(--accent);box-shadow:0 0 8px rgba(201,255,77,0.6);
-    transition:height .5s cubic-bezier(.2,.8,.2,1);
+  .journey-scene{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:0 8vw;opacity:0;will-change:opacity,transform;
   }
-  .tl-item{position:relative;padding-bottom:56px;}
-  .tl-item:last-child{padding-bottom:0;}
-  .tl-dot{
-    position:absolute;left:-56px;top:2px;width:22px;height:22px;border-radius:50%;
-    background:var(--bg);border:2px solid var(--border);
-    display:flex;align-items:center;justify-content:center;font-size:11px;
-    transform:scale(0.8);
-    transition:transform .4s cubic-bezier(.34,1.56,.64,1), border-color .4s ease, box-shadow .4s ease;
-    z-index:1;
-  }
-  .tl-item.active .tl-dot{
-    border-color:var(--accent);transform:scale(1);
-    box-shadow:0 0 14px rgba(201,255,77,0.55);
-  }
-  .tl-content{opacity:0;transform:translateX(18px);transition:opacity .6s ease, transform .6s ease;}
-  .tl-item.active .tl-content{opacity:1;transform:translateX(0);}
-  .tl-meta{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
-  .tl-content h3{font-size:clamp(19px,2.4vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;margin-bottom:8px;}
-  .tl-content p{font-size:14px;color:var(--muted);max-width:480px;line-height:1.6;}
+  .journey-icon{font-size:clamp(64px,10vw,116px);margin-bottom:22px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));}
+  .journey-scene .jmeta{font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .journey-scene h3{font-size:clamp(28px,6vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-0.02em;}
+  .journey-scene p{margin-top:16px;max-width:480px;color:var(--muted);font-size:15px;line-height:1.6;}
+  .journey-progress{position:absolute;left:0;right:0;bottom:48px;padding:0 8vw;}
+  .jp-track{position:relative;max-width:420px;margin:0 auto;height:2px;background:rgba(255,255,255,0.14);border-radius:2px;}
+  .jp-fill{position:absolute;top:0;left:0;height:100%;width:0%;background:var(--accent);border-radius:2px;}
+  .jp-pin{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:18px;filter:drop-shadow(0 0 8px rgba(201,255,77,.65));}
+  .jp-label{margin-top:16px;text-align:center;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+  .jp-label b{color:var(--accent);}
 
   /* ITEM ROWS (gear lists) */
   .item-row{
@@ -408,64 +402,58 @@
         <span class="desc">From a village in India to Miami, one move at a time.</span>
       </div>
       <div class="mask"><span class="mask-inner section-title">My Journey</span></div>
-      <div class="timeline" id="timeline">
-        <div class="timeline-line"></div>
-        <div class="timeline-fill" id="timelineFill"></div>
-        <div class="tl-item" data-step="0">
-          <div class="tl-dot">👶</div>
-          <div class="tl-content">
-            <div class="tl-meta">Born</div>
-            <h3>A Small Village, India</h3>
-            <p>Where the story begins.</p>
-          </div>
+      <p class="section-sub" style="margin-bottom:0;">(Scroll slowly — this one plays like a reel.)</p>
+    </div>
+    <div class="journey-scroller" id="journeyScroller">
+      <div class="journey-sticky">
+        <div class="journey-scene">
+          <span class="journey-icon">👶</span>
+          <div class="jmeta">Born</div>
+          <h3>A Small Village, India</h3>
+          <p>Where the story begins.</p>
         </div>
-        <div class="tl-item" data-step="1">
-          <div class="tl-dot">🎒</div>
-          <div class="tl-content">
-            <div class="tl-meta">School</div>
-            <h3>Sri Balaji School</h3>
-            <p>Grew up here — books, bags, and bus rides every morning.</p>
-          </div>
+        <div class="journey-scene">
+          <span class="journey-icon">🎒</span>
+          <div class="jmeta">School</div>
+          <h3>Sri Balaji School</h3>
+          <p>Grew up here — books, bags, and bus rides every morning.</p>
         </div>
-        <div class="tl-item" data-step="2">
-          <div class="tl-dot">📘</div>
-          <div class="tl-content">
-            <div class="tl-meta">Intermediate</div>
-            <h3>Vijayawada</h3>
-            <p>Left home for the first time for 11th &amp; 12th grade.</p>
-          </div>
+        <div class="journey-scene">
+          <span class="journey-icon">📘</span>
+          <div class="jmeta">Intermediate</div>
+          <h3>Vijayawada</h3>
+          <p>Left home for the first time, for 11th &amp; 12th grade.</p>
         </div>
-        <div class="tl-item" data-step="3">
-          <div class="tl-dot">🎓</div>
-          <div class="tl-content">
-            <div class="tl-meta">Bachelor's</div>
-            <h3>Chennai</h3>
-            <p>Packed up again, this time for a Bachelor's degree.</p>
-          </div>
+        <div class="journey-scene">
+          <span class="journey-icon">🎓</span>
+          <div class="jmeta">Bachelor's</div>
+          <h3>Chennai</h3>
+          <p>Packed up again, this time for a Bachelor's degree.</p>
         </div>
-        <div class="tl-item" data-step="4">
-          <div class="tl-dot">💼</div>
-          <div class="tl-content">
-            <div class="tl-meta">Internship</div>
-            <h3>Hyderabad</h3>
-            <p>First real job, first city entirely on my own.</p>
-          </div>
+        <div class="journey-scene">
+          <span class="journey-icon">💼</span>
+          <div class="jmeta">Internship</div>
+          <h3>Hyderabad</h3>
+          <p>First real job, first city entirely on my own.</p>
         </div>
-        <div class="tl-item" data-step="5">
-          <div class="tl-dot">✈️</div>
-          <div class="tl-content">
-            <div class="tl-meta">Master's</div>
-            <h3>Miami, USA — FIU</h3>
-            <p>Flew across the world for a Master's at Florida International University.</p>
-          </div>
+        <div class="journey-scene">
+          <span class="journey-icon">✈️</span>
+          <div class="jmeta">Master's</div>
+          <h3>Miami, USA — FIU</h3>
+          <p>Flew across the world for a Master's at Florida International University.</p>
         </div>
-        <div class="tl-item" data-step="6">
-          <div class="tl-dot">🧭</div>
-          <div class="tl-content">
-            <div class="tl-meta">Now</div>
-            <h3>Still Exploring</h3>
-            <p>Still moving, still logging it — which is exactly what the rest of this site is.</p>
+        <div class="journey-scene">
+          <span class="journey-icon">🧭</span>
+          <div class="jmeta">Now</div>
+          <h3>Still Exploring</h3>
+          <p>Still moving, still logging it — which is exactly what the rest of this site is.</p>
+        </div>
+        <div class="journey-progress">
+          <div class="jp-track">
+            <div class="jp-fill" id="jpFill"></div>
+            <div class="jp-pin" id="jpPin">📍</div>
           </div>
+          <div class="jp-label"><b id="jpStep">01</b> / 07 — <span id="jpName">BORN</span></div>
         </div>
       </div>
     </div>
@@ -861,24 +849,56 @@
     requestAnimationFrame(tick);
   }
 
-  const tlItems = document.querySelectorAll('.tl-item');
-  const timelineFill = document.getElementById('timelineFill');
-  let highestActiveStep = -1;
-  const tlObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('active');
-        const step = Number(entry.target.getAttribute('data-step'));
-        if (step > highestActiveStep) {
-          highestActiveStep = step;
-          const pct = (highestActiveStep / (tlItems.length - 1)) * 100;
-          timelineFill.style.height = pct + '%';
+  // MY JOURNEY — pinned, scroll-scrubbed sequence (like scrubbing a video)
+  (function(){
+    const scroller = document.getElementById('journeyScroller');
+    const scenes = Array.from(scroller.querySelectorAll('.journey-scene'));
+    const n = scenes.length;
+    const fill = document.getElementById('jpFill');
+    const pin = document.getElementById('jpPin');
+    const stepEl = document.getElementById('jpStep');
+    const nameEl = document.getElementById('jpName');
+    const names = scenes.map(s => s.querySelector('h3').textContent);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let ticking = false;
+    function render(){
+      ticking = false;
+      const rect = scroller.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      let progress = total > 0 ? (-rect.top) / total : 0;
+      progress = Math.min(Math.max(progress, 0), 1);
+
+      const scaled = progress * n;
+      const activeIndex = Math.min(Math.floor(scaled), n - 1);
+
+      scenes.forEach((scene, i) => {
+        const local = scaled - i;
+        let opacity, translate;
+        if (reduced) {
+          opacity = (i === activeIndex) ? 1 : 0;
+          translate = 0;
+        } else {
+          opacity = Math.max(0, 1 - Math.abs(local - 0.5));
+          translate = (0.5 - local) * 60;
         }
-        tlObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-  tlItems.forEach(el => tlObserver.observe(el));
+        scene.style.opacity = opacity;
+        scene.style.transform = 'translateY(' + translate + 'px)';
+        scene.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
+      });
+
+      fill.style.width = (progress * 100) + '%';
+      pin.style.left = (progress * 100) + '%';
+      stepEl.textContent = String(activeIndex + 1).padStart(2, '0');
+      nameEl.textContent = names[activeIndex];
+    }
+    function onScroll(){
+      if (!ticking) { ticking = true; requestAnimationFrame(render); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    render();
+  })();
 
   const mapObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
