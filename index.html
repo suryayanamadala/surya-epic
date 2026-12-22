@@ -723,6 +723,17 @@
       highlights: [
         { icon: '🛕', text: 'Visited Akshardham in Robbinsville' }
       ]
+    },
+    AK: {
+      name: 'Alaska',
+      icon: '🏔️',
+      gradient: 'linear-gradient(135deg,#1b4965,#5fa8d3)',
+      cover: 'images/states/alaska.jpg',
+      page: 'alaska.html',
+      mapLink: 'https://www.google.com/maps/search/?api=1&query=Alaska',
+      highlights: [
+        { icon: '🏔️', text: 'The furthest north I have ever been' }
+      ]
     }
   };
 
@@ -735,7 +746,9 @@
     }
     p.addEventListener('click', () => {
       const info = STATE_INFO[code];
-      if (info) {
+      if (info && info.page) {
+        window.location.href = info.page;
+      } else if (info) {
         openStateModal(info);
       } else {
         p.classList.remove('shake');
@@ -774,7 +787,9 @@
         <ul>
           ${info.highlights.map(h => `<li><span class="ic">${h.icon}</span><span>${h.text}</span></li>`).join('')}
         </ul>
-        <a class="go" href="${info.mapLink}" target="_blank" rel="noopener">View on map →</a>
+        ${info.page
+          ? `<a class="go" href="${info.page}">Read the story →</a>`
+          : `<a class="go" href="${info.mapLink}" target="_blank" rel="noopener">View on map →</a>`}
       </div>
     </div>
   `).join('');
